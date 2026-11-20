@@ -13,11 +13,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{SAMP250HD}",
+					["CLSID"] = "BR_500",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{SAMP250HD}",
+					["CLSID"] = "BR_500",
 					["num"] = 3,
 				},
 				[5] = {
@@ -25,11 +25,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{SAMP250HD}",
+					["CLSID"] = "BR_500",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{SAMP250HD}",
+					["CLSID"] = "BR_500",
 					["num"] = 2,
 				},
 			},
@@ -50,11 +50,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -62,11 +62,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 2,
 				},
 			},
@@ -86,11 +86,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -115,11 +115,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -181,11 +181,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -210,17 +210,25 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "PTB-1200-F1",
+					["CLSID"] = "BR_500",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "PTB-1200-F1",
+					["CLSID"] = "BR_500",
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "{CLB4_SAMP400LD}",
+					["CLSID"] = "PTB-1200-F1",
 					["num"] = 4,
-				}
+				},
+				[6] = {
+					["CLSID"] = "BR_500",
+					["num"] = 6,
+				},
+				[7] = {
+					["CLSID"] = "BR_500",
+					["num"] = 2,
+				},
 			},
 			["tasks"] = {
 				[1] = 11,
@@ -239,11 +247,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{MATRA_F1_SNEBT253}",
+					["CLSID"] = "BR_500",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{MATRA_F1_SNEBT253}",
+					["CLSID"] = "BR_500",
 					["num"] = 3,
 				},
 				[5] = {
@@ -251,11 +259,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{MATRA_F1_SNEBT253}",
+					["CLSID"] = "BR_500",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{MATRA_F1_SNEBT253}",
+					["CLSID"] = "BR_500",
 					["num"] = 2,
 				},
 			},
@@ -276,11 +284,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{S530F}",
+					["CLSID"] = "{FD21B13E-57F3-4C2A-9F78-C522D0B5BCE1}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -305,11 +313,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -317,11 +325,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 2,
 				},
 			},

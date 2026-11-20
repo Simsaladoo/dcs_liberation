@@ -148,7 +148,7 @@ class AircraftGenerator:
                 faction.country,
                 squadron,
                 1,
-                FlightType.IDLE,
+                FlightType.BARCAP,
                 StartType.COLD,
                 divert=None,
             )

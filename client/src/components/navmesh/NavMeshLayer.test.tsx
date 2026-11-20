@@ -1,16 +1,15 @@
 import { renderWithProviders } from "../../testutils";
 import NavMeshLayer from "./NavMeshLayer";
 import { PropsWithChildren } from "react";
-import { vi } from "vitest";
 
 const mockPolygon = jest.fn();
 const mockLayerGroup = jest.fn();
-vi.mock("react-leaflet", () => ({
-  LayerGroup: (props: PropsWithChildren<object>) => {
+jest.mock("react-leaflet", () => ({
+  LayerGroup: (props: PropsWithChildren<any>) => {
     mockLayerGroup(props);
     return <>{props.children}</>;
   },
-  Polygon: (props: React.ComponentProps<"polygon">) => {
+  Polygon: (props: any) => {
     mockPolygon(props);
   },
 }));

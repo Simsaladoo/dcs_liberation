@@ -1,5 +1,4 @@
 """Runway information and selection."""
-
 from __future__ import annotations
 
 import logging

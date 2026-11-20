@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from .frozencombat import FrozenCombat
 from .. import GameUpdateEvents
 from ...ato.flightstate import InCombat
-from game.settings.settings import CombatResolutionMethod
 
 if TYPE_CHECKING:
     from game.ato import Flight
@@ -24,7 +23,7 @@ class AtIp(FrozenCombat):
         return f"{self.flight} is at its IP"
 
     def describe(self) -> str:
-        return "at IP"
+        return f"at IP"
 
     def iter_flights(self) -> Iterator[Flight]:
         yield self.flight
@@ -35,7 +34,6 @@ class AtIp(FrozenCombat):
         events: GameUpdateEvents,
         time: datetime,
         elapsed_time: timedelta,
-        resolution_method: CombatResolutionMethod,
     ) -> None:
         logging.debug(
             f"{self.flight} attack on {self.flight.package.target} auto-resolved with "

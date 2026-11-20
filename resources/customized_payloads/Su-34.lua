@@ -2,11 +2,10 @@ local unitPayloads = {
 	["name"] = "Su-34",
 	["payloads"] = {
 		[1] = {
-			["name"] = "Liberation Anti-ship",
-			["displayName"] = "Liberation Anti-ship",
+			["name"] = "ANTISHIP",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82F}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -50,7 +49,7 @@ local unitPayloads = {
 					["num"] = 11,
 				},
 				[12] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82A}",
 					["num"] = 12,
 				},
 			},
@@ -59,11 +58,10 @@ local unitPayloads = {
 			},
 		},
 		[2] = {
-			["name"] = "Liberation SEAD",
-			["displayName"] = "Liberation SEAD",
+			["name"] = "SEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82F}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -71,11 +69,11 @@ local unitPayloads = {
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{X-31P}",
+					["CLSID"] = "{X-25MPU}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{X-31P}",
+					["CLSID"] = "{X-25MPU}",
 					["num"] = 4,
 				},
 				[5] = {
@@ -87,11 +85,11 @@ local unitPayloads = {
 					["num"] = 7,
 				},
 				[7] = {
-					["CLSID"] = "{X-31P}",
+					["CLSID"] = "{X-25MPU}",
 					["num"] = 9,
 				},
 				[8] = {
-					["CLSID"] = "{X-31P}",
+					["CLSID"] = "{X-25MPU}",
 					["num"] = 10,
 				},
 				[9] = {
@@ -99,7 +97,7 @@ local unitPayloads = {
 					["num"] = 11,
 				},
 				[10] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82A}",
 					["num"] = 12,
 				},
 			},
@@ -108,11 +106,10 @@ local unitPayloads = {
 			},
 		},
 		[3] = {
-			["name"] = "Liberation CAS",
-			["displayName"] = "Liberation CAS",
+			["name"] = "CAS",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82F}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -120,11 +117,11 @@ local unitPayloads = {
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{X-29L}",
+					["CLSID"] = "{X-25MR}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{X-29L}",
+					["CLSID"] = "{X-25MR}",
 					["num"] = 4,
 				},
 				[5] = {
@@ -136,11 +133,11 @@ local unitPayloads = {
 					["num"] = 7,
 				},
 				[7] = {
-					["CLSID"] = "{X-29L}",
+					["CLSID"] = "{X-25MR}",
 					["num"] = 9,
 				},
 				[8] = {
-					["CLSID"] = "{X-29L}",
+					["CLSID"] = "{X-25MR}",
 					["num"] = 10,
 				},
 				[9] = {
@@ -148,7 +145,7 @@ local unitPayloads = {
 					["num"] = 11,
 				},
 				[10] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82A}",
 					["num"] = 12,
 				},
 			},
@@ -157,11 +154,10 @@ local unitPayloads = {
 			},
 		},
 		[4] = {
-			["name"] = "Liberation Strike",
-			["displayName"] = "Liberation Strike",
+			["name"] = "STRIKE",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82F}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -205,7 +201,7 @@ local unitPayloads = {
 					["num"] = 11,
 				},
 				[12] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82A}",
 					["num"] = 12,
 				},
 			},
@@ -214,11 +210,10 @@ local unitPayloads = {
 			},
 		},
 		[5] = {
-			["name"] = "Liberation BARCAP",
-			["displayName"] = "Liberation BARCAP",
+			["name"] = "CAP",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82F}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -254,7 +249,7 @@ local unitPayloads = {
 					["num"] = 11,
 				},
 				[10] = {
-					["CLSID"] = "{ECM_POD_L_175V}",
+					["CLSID"] = "{44EE8698-89F9-48EE-AF36-5FD31896A82A}",
 					["num"] = 12,
 				},
 				[11] = {

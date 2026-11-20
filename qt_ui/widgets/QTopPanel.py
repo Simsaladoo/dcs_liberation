@@ -16,7 +16,6 @@ from game import Game, persistence
 from game.ato.package import Package
 from game.ato.traveltime import TotEstimator
 from game.profiling import logged_duration
-from game.settings.settings import FastForwardStopCondition
 from game.utils import meters
 from qt_ui.models import GameModel
 from qt_ui.simcontroller import SimController
@@ -50,7 +49,10 @@ class QTopPanel(QFrame):
         self.conditionsWidget = QConditionsWidget(sim_controller)
         self.budgetBox = QBudgetBox(self.game)
 
-        self.passTurnButton = QPushButton(self._pass_turn_button_text(self.game))
+        pass_turn_text = "Pass Turn"
+        if not self.game or self.game.turn == 0:
+            pass_turn_text = "Begin Campaign"
+        self.passTurnButton = QPushButton(pass_turn_text)
         self.passTurnButton.setIcon(CONST.ICONS["PassTurn"])
         self.passTurnButton.setProperty("style", "btn-primary")
         self.passTurnButton.clicked.connect(self.passTurn)
@@ -101,9 +103,7 @@ class QTopPanel(QFrame):
         if game is None:
             return
 
-        self.conditionsWidget.setCurrentTurn(
-            game.turn, game.conditions, game.simulation_time
-        )
+        self.conditionsWidget.setCurrentTurn(game.turn, game.conditions)
 
         if game.conditions.weather.clouds:
             base_m = game.conditions.weather.clouds.base
@@ -117,9 +117,11 @@ class QTopPanel(QFrame):
         self.factionsInfos.setGame(game)
 
         self.passTurnButton.setEnabled(True)
-        self.passTurnButton.setText(self._pass_turn_button_text(game))
+        if game and game.turn > 0:
+            self.passTurnButton.setText("Pass Turn")
 
         if game and game.turn == 0:
+            self.passTurnButton.setText("Begin Campaign")
             self.proceedButton.setEnabled(False)
         else:
             self.proceedButton.setEnabled(True)
@@ -148,6 +150,13 @@ class QTopPanel(QFrame):
         for package in packages:
             estimator = TotEstimator(package)
             package.time_over_target = estimator.earliest_tot(now)
+
+    def ato_has_clients(self) -> bool:
+        for package in self.game.blue.ato.packages:
+            for flight in package.flights:
+                if flight.client_count > 0:
+                    return True
+        return False
 
     def confirm_no_client_launch(self) -> bool:
         result = QMessageBox.question(
@@ -239,9 +248,53 @@ class QTopPanel(QFrame):
         mbox.exec_()
         return True
 
+    def check_valid_autoresolve_settings(self) -> bool:
+        if not self.game.settings.fast_forward_to_first_contact:
+            return True
+
+        if not self.game.settings.auto_resolve_combat:
+            return True
+
+        has_clients = self.ato_has_clients()
+        if (
+            has_clients
+            and self.game.settings.player_mission_interrupts_sim_at is not None
+        ):
+            return True
+
+        if has_clients:
+            message = textwrap.dedent(
+                """\
+                You have enabled settings to fast forward and to auto-resolve combat,
+                but have not selected any interrupt condition. Fast forward will never
+                stop with your current settings. To use auto- resolve, you must choose a
+                "Player missions interrupt fast forward" setting other than "Never".
+                """
+            )
+        else:
+            message = textwrap.dedent(
+                """\
+                You have enabled settings to fast forward and to auto-resolve combat,
+                but have no players. Fast forward will never stop with your current
+                settings. Auto-resolve and fast forward cannot be used without player
+                flights and a "Player missions interrupt fast forward" setting other
+                than "Never".
+                """
+            )
+
+        mbox = QMessageBox(
+            QMessageBox.Icon.Critical,
+            "Incompatible fast-forward settings",
+            message,
+            parent=self,
+        )
+        mbox.setEscapeButton(mbox.addButton(QMessageBox.StandardButton.Close))
+        mbox.exec()
+        return False
+
     def launch_mission(self):
         """Finishes planning and waits for mission completion."""
-        if not self.game.ato_has_clients() and not self.confirm_no_client_launch():
+        if not self.ato_has_clients() and not self.confirm_no_client_launch():
             return
 
         if self.check_no_missing_pilots():
@@ -254,10 +307,10 @@ class QTopPanel(QFrame):
             if not self.confirm_negative_start_time(negative_starts):
                 return
 
-        if self.game.settings.fast_forward_stop_condition not in [
-            FastForwardStopCondition.DISABLED,
-            FastForwardStopCondition.MANUAL,
-        ]:
+        if not self.check_valid_autoresolve_settings():
+            return
+
+        if self.game.settings.fast_forward_to_first_contact:
             with logged_duration("Simulating to first contact"):
                 self.sim_controller.run_to_first_contact()
         self.sim_controller.generate_miz(
@@ -271,11 +324,3 @@ class QTopPanel(QFrame):
 
     def budget_update(self, game: Game):
         self.budgetBox.setGame(game)
-
-    def _pass_turn_button_text(self, game: Game) -> None:
-        if game and game.turn > 0:
-            if game.settings.turnless_mode:
-                return "End Turn"
-            else:
-                return "Pass Turn"
-        return "Begin campaign"

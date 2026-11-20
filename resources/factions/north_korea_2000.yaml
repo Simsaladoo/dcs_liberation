@@ -11,7 +11,6 @@ aircrafts:
   - MiG-19P Farmer-B
   - MiG-21bis Fishbed-N
   - MiG-23MLD Flogger-K
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
 awacs:
   - A-50
@@ -20,12 +19,10 @@ tankers:
 frontline_units:
   - BMP-1
   - BRDM-2
-  - BRDM-2_malyutka
-  - BTR-60
+  - BTR-80
   - PT-76
   - SA-9 Strela
   - T-55A
-  - T-62M
   - T-72B with Kontakt-1 ERA
   - T-80UD
   - ZSU-57-2 'Sparka'

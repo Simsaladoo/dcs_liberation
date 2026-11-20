@@ -1,10 +1,9 @@
 import { renderWithProviders } from "../../testutils";
 import FrontLine from "./FrontLine";
 import { PolylineProps } from "react-leaflet";
-import { vi } from "vitest";
 
 const mockPolyline = jest.fn();
-vi.mock("react-leaflet", () => ({
+jest.mock("react-leaflet", () => ({
   Polyline: (props: PolylineProps) => {
     mockPolyline(props);
   },

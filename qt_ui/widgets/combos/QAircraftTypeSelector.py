@@ -1,5 +1,4 @@
 """Combo box for selecting aircraft types."""
-
 from PySide6.QtWidgets import QComboBox
 
 from game.dcs.aircrafttype import AircraftType

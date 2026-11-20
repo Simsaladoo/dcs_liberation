@@ -18,9 +18,9 @@ def update_yaml(file: str, hit_points: int) -> None:
     # update, ignore existing hit_points settings
     found = False
     key = "hit_points"
-    for index, line in enumerate(data):
+    for line in data:
         if line[0 : len(key) + 1] == f"{key}:":
-            data[index] = f"{key}: {hit_points}\n"
+            line = f"{key}: {hit_points}\n"
             found = True
     if not found:
         data.append(f"{key}: {hit_points}\n")

@@ -38,7 +38,6 @@ exe = EXE(
     strip=False,
     upx=True,
     console=False,
-    contents_directory='.',
 )
 coll = COLLECT(
     exe,

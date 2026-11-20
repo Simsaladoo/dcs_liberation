@@ -50,11 +50,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -62,11 +62,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 2,
 				},
 			},
@@ -313,11 +313,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 5,
 				},
 				[4] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 3,
 				},
 				[5] = {
@@ -325,11 +325,11 @@ local unitPayloads = {
 					["num"] = 4,
 				},
 				[6] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{BLG66_AC}",
+					["CLSID"] = "{BLG66_BELOUGA}",
 					["num"] = 2,
 				},
 			},

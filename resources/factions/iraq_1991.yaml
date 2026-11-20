@@ -13,7 +13,6 @@ aircrafts:
   - MiG-21bis Fishbed-N
   - MiG-23ML Flogger-G
   - MiG-25PD Foxbat-E
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
   - Mirage-F1EQ
   - SA 342M Gazelle
@@ -31,8 +30,7 @@ frontline_units:
   - Chieftain Mk.3
   - BMP-1
   - BRDM-2
-  - BRDM-2_malyutka
-  - BTR-60
+  - BTR-80
   - MT-LB
   - PT-76
   - T-55A

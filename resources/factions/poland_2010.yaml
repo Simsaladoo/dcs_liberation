@@ -10,7 +10,6 @@ aircrafts:
   - Mi-24V Hind-E
   - Mi-24P Hind-F
   - Mi-8MTV2 Hip
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
   - MiG-29G Fulcrum-A
   - Su-22M4 Fitter-K
@@ -30,8 +29,6 @@ artillery_units:
   - 2S1 Gvozdika
   - BM-21 Grad
   - SpGH DANA
-  - M142 HIMARS M31 GMLIRS HE
-  - M142 HIMARS M30 GMLIRS Cluster Munitions
 logistics_units:
   - LUV UAZ-469 Jeep
   - Truck Ural-375

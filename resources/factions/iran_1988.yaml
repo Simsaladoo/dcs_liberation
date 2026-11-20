@@ -7,7 +7,7 @@ locales:
   - fa_IR
 aircrafts:
   - AH-1J SeaCobra
-  - F-14A Tomcat (Block 95-GR Export)
+  - F-14A Tomcat (Block 135-GR Late)
   - F-4E-45MC Phantom II
   - F-5E Tiger II
   - MiG-21bis Fishbed-N
@@ -18,7 +18,7 @@ tankers:
 frontline_units:
   - Chieftain Mk.3
   - BMP-1
-  - BTR-60
+  - BTR-80
   - M113
   - M60A3 "Patton"
   - ZSU-23-4 Shilka
@@ -61,6 +61,3 @@ missiles:
 has_jtac: true
 jtac_unit: MQ-9 Reaper
 doctrine: coldwar
-weapons_introduction_year_overrides:
-    AIM-54C-MK47: 2050
-    AIM-54C-MK60: 2050

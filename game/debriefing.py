@@ -11,6 +11,7 @@ from typing import (
     List,
     Optional,
     TYPE_CHECKING,
+    TypeVar,
     Union,
 )
 from uuid import UUID
@@ -22,8 +23,10 @@ from game.theater import Airfield, ControlPoint
 if TYPE_CHECKING:
     from game import Game
     from game.ato.flight import Flight
+    from game.dcs.unittype import UnitType
     from game.sim.simulationresults import SimulationResults
     from game.transfers import CargoShip
+    from game.theater import TheaterUnit
     from game.unitmap import (
         AirliftUnits,
         ConvoyUnit,
@@ -193,9 +196,6 @@ class StateData:
     #: True if the mission ended. If False, the mission exited abnormally.
     mission_ended: bool
 
-    #: Simulation time since mission start in seconds
-    simulation_time_seconds: float
-
     #: Names of aircraft units that were killed during the mission.
     killed_aircraft: List[str]
 
@@ -248,7 +248,6 @@ class StateData:
 
         return cls(
             mission_ended=data["mission_ended"],
-            simulation_time_seconds=data["simulation_time_seconds"],
             killed_aircraft=killed_aircraft,
             killed_ground_units=killed_ground_units,
             destroyed_statics=data["destroyed_objects_positions"],

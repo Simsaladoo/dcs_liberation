@@ -2,16 +2,15 @@ import { renderWithProviders } from "../../testutils";
 import CombatLayer from "./CombatLayer";
 import { LatLng } from "leaflet";
 import { PropsWithChildren } from "react";
-import { vi } from "vitest";
 
 const mockPolyline = jest.fn();
 const mockLayerGroup = jest.fn();
-vi.mock("react-leaflet", () => ({
-  LayerGroup: (props: PropsWithChildren<object>) => {
+jest.mock("react-leaflet", () => ({
+  LayerGroup: (props: PropsWithChildren<any>) => {
     mockLayerGroup(props);
     return <>{props.children}</>;
   },
-  Polyline: (props: React.ComponentProps<"polyline">) => {
+  Polyline: (props: any) => {
     mockPolyline(props);
   },
 }));

@@ -1,15 +1,14 @@
 import { renderWithProviders } from "../../testutils";
 import Combat from "./Combat";
 import { LatLng } from "leaflet";
-import { vi } from "vitest";
 
 const mockPolyline = jest.fn();
 const mockPolygon = jest.fn();
-vi.mock("react-leaflet", () => ({
-  Polyline: (props: React.ComponentProps<"polyline">) => {
+jest.mock("react-leaflet", () => ({
+  Polyline: (props: any) => {
     mockPolyline(props);
   },
-  Polygon: (props: React.ComponentProps<"polygon">) => {
+  Polygon: (props: any) => {
     mockPolygon(props);
   },
 }));

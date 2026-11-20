@@ -14,11 +14,9 @@ from dcs.flyingunit import FlyingUnit
 from dcs.weapons_data import weapon_ids
 
 from game.dcs.aircrafttype import AircraftType
-from game.factions.faction import Faction
 
 PydcsWeapon = Any
 PydcsWeaponAssignment = tuple[int, PydcsWeapon]
-WeaponSettings = dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -79,12 +77,8 @@ class Weapon:
         WeaponGroup.load_all()
         cls._loaded = True
 
-    def available_on(self, date: datetime.date, faction: Faction) -> bool:
+    def available_on(self, date: datetime.date) -> bool:
         introduction_year = self.weapon_group.introduction_year
-        if self.weapon_group.name in faction.weapons_introduction_year_overrides:
-            introduction_year = faction.weapons_introduction_year_overrides[
-                self.weapon_group.name
-            ]
         if introduction_year is None:
             return True
         return date >= datetime.date(introduction_year, 1, 1)
@@ -130,12 +124,6 @@ class WeaponGroup:
 
     #: The specific weapons that belong to this weapon group.
     weapons: list[Weapon] = field(init=False, default_factory=list)
-
-    #: The name of the fuzing logic
-    configurator: Optional[str] = field(compare=False)
-
-    #: Any setting overrides to be applied to all weapons in this group
-    settings: Optional[dict[str, Any]] = field(compare=False)
 
     _by_name: ClassVar[dict[str, WeaponGroup]] = {}
     _loaded: ClassVar[bool] = False
@@ -183,11 +171,7 @@ class WeaponGroup:
                 weapon_type = WeaponType.UNKNOWN
             year = data.get("year")
             fallback_name = data.get("fallback")
-            configurator = data.get("configurator")
-            settings = data.get("settings")
-            group = WeaponGroup(
-                name, weapon_type, year, fallback_name, configurator, settings
-            )
+            group = WeaponGroup(name, weapon_type, year, fallback_name)
             for clsid in data["clsids"]:
                 weapon = Weapon(clsid, group)
                 Weapon.register(weapon)
@@ -201,8 +185,6 @@ class WeaponGroup:
             type=WeaponType.UNKNOWN,
             introduction_year=None,
             fallback_name=None,
-            configurator=None,
-            settings=None,
         )
         cls.register(group)
         weapon = Weapon("<CLEAN>", group)
@@ -217,8 +199,6 @@ class WeaponGroup:
             type=WeaponType.UNKNOWN,
             introduction_year=None,
             fallback_name=None,
-            configurator=None,
-            settings=None,
         )
         cls.register(group)
         for clsid in unknown_weapons:
@@ -255,24 +235,17 @@ class Pylon:
         # configuration.
         return weapon in self.allowed or weapon.clsid == "<CLEAN>"
 
-    def equip(
-        self, unit: FlyingUnit, weapon: Weapon, settings: Optional[WeaponSettings]
-    ) -> None:
+    def equip(self, unit: FlyingUnit, weapon: Weapon) -> None:
         if not self.can_equip(weapon):
             logging.error(f"Pylon {self.number} cannot equip {weapon.name}")
-        unit.load_pylon(self.make_pydcs_assignment(weapon, settings), self.number)
+        unit.load_pylon(self.make_pydcs_assignment(weapon), self.number)
 
-    def make_pydcs_assignment(
-        self, weapon: Weapon, settings: Optional[WeaponSettings]
-    ) -> PydcsWeaponAssignment:
-        if settings:
-            return self.number, {**weapon.pydcs_data, "settings": settings}
-        else:
-            return self.number, weapon.pydcs_data
+    def make_pydcs_assignment(self, weapon: Weapon) -> PydcsWeaponAssignment:
+        return self.number, weapon.pydcs_data
 
-    def available_on(self, date: datetime.date, faction: Faction) -> Iterator[Weapon]:
+    def available_on(self, date: datetime.date) -> Iterator[Weapon]:
         for weapon in self.allowed:
-            if weapon.available_on(date, faction):
+            if weapon.available_on(date):
                 yield weapon
 
     @classmethod

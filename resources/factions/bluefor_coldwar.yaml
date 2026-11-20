@@ -10,7 +10,6 @@ aircrafts:
   - B-52H Stratofortress
   - C-130
   - C-130J-30 Super Hercules
-  - F-14A Tomcat (Block 135-GR Early)
   - F-14A Tomcat (Block 135-GR Late)
   - F-14B Tomcat
   - F-4E-45MC Phantom II
@@ -33,8 +32,6 @@ frontline_units:
   - M113
   - M48 Chaparral
   - M60A3 "Patton"
-  - FV101
-  - FV107
 artillery_units:
   - M109A6 Paladin
 logistics_units:

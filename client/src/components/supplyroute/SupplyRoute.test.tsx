@@ -2,15 +2,14 @@ import { renderWithProviders } from "../../testutils";
 import SupplyRoute, { RouteColor } from "./SupplyRoute";
 import { screen } from "@testing-library/react";
 import { PropsWithChildren } from "react";
-import { vi } from "vitest";
 
 const mockPolyline = jest.fn();
-vi.mock("react-leaflet", () => ({
-  Polyline: (props: PropsWithChildren<object>) => {
+jest.mock("react-leaflet", () => ({
+  Polyline: (props: PropsWithChildren<any>) => {
     mockPolyline(props);
     return <>{props.children}</>;
   },
-  Tooltip: (props: PropsWithChildren<object>) => {
+  Tooltip: (props: PropsWithChildren<any>) => {
     return <p data-testid="tooltip">{props.children}</p>;
   },
 }));

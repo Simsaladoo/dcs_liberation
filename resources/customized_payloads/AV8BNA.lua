@@ -191,11 +191,11 @@ local unitPayloads = {
 					["num"] = 5,
 				},
 				[3] = {
-					["CLSID"] = "{GBU_32_V_2B}",
+					["CLSID"] = "{BRU-42_2*GBU-38_LEFT}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{GBU_32_V_2B}",
+					["CLSID"] = "{BRU-42_3*GBU-38}",
 					["num"] = 2,
 				},
 				[5] = {
@@ -203,11 +203,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[6] = {
-					["CLSID"] = "{GBU_32_V_2B}",
+					["CLSID"] = "{BRU-42_2*GBU-38_RIGHT}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{GBU_32_V_2B}",
+					["CLSID"] = "{BRU-42_3*GBU-38}",
 					["num"] = 7,
 				},
 			},

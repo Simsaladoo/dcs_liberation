@@ -3,7 +3,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections import deque
 from datetime import datetime, timedelta
-import logging
 from typing import TYPE_CHECKING
 
 from dcs import Point
@@ -14,7 +13,6 @@ from game.ato.flightstate.flightstate import FlightState
 from game.ato.flightwaypoint import FlightWaypoint
 from game.ato.flightwaypointtype import FlightWaypointType
 from game.ato.starttype import StartType
-from game.settings.settings import FastForwardStopCondition
 from game.utils import Distance, LBS_TO_KG, Speed, pairwise
 
 if TYPE_CHECKING:
@@ -69,13 +67,16 @@ class InFlight(FlightState, ABC):
         )
 
     @abstractmethod
-    def estimate_position(self) -> Point: ...
+    def estimate_position(self) -> Point:
+        ...
 
     @abstractmethod
-    def estimate_altitude(self) -> tuple[Distance, str]: ...
+    def estimate_altitude(self) -> tuple[Distance, str]:
+        ...
 
     @abstractmethod
-    def estimate_speed(self) -> Speed: ...
+    def estimate_speed(self) -> Speed:
+        ...
 
     def estimate_fuel_at_current_waypoint(self) -> float:
         initial_fuel = super().estimate_fuel()
@@ -83,7 +84,7 @@ class InFlight(FlightState, ABC):
             return initial_fuel
         initial_fuel -= self.flight.unit_type.fuel_consumption.taxi * LBS_TO_KG
         waypoints = self.flight.flight_plan.waypoints[: self.waypoint_index + 1]
-        for a, b in pairwise(waypoints):
+        for a, b in pairwise(waypoints[:-1]):
             consumption = self.flight.flight_plan.fuel_consumption_between_points(a, b)
             assert consumption is not None
             initial_fuel -= consumption * LBS_TO_KG
@@ -96,10 +97,7 @@ class InFlight(FlightState, ABC):
         new_index = self.waypoint_index + 1
         if self.next_waypoint.waypoint_type is FlightWaypointType.LANDING_POINT:
             return Completed(self.flight, self.settings)
-        if self.next_waypoint.waypoint_type in [
-            FlightWaypointType.PATROL_TRACK,
-            FlightWaypointType.INGRESS_CAS,
-        ]:
+        if self.next_waypoint.waypoint_type is FlightWaypointType.PATROL_TRACK:
             return RaceTrack(self.flight, self.settings, new_index)
         return Navigating(self.flight, self.settings, new_index)
 
@@ -169,82 +167,3 @@ class InFlight(FlightState, ABC):
     @property
     def spawn_type(self) -> StartType:
         return StartType.IN_FLIGHT
-
-    def should_halt_sim(self) -> bool:
-        if self._halt_sim_for_player_at_ip():
-            logging.info(
-                f"Interrupting simulation because {self.flight} has players and has "
-                "reached IP"
-            )
-            return True
-
-        if (
-            self.settings.fast_forward_stop_condition
-            in {
-                FastForwardStopCondition.PLAYER_TAKEOFF,
-                FastForwardStopCondition.PLAYER_TAXI,
-                FastForwardStopCondition.PLAYER_STARTUP,
-            }
-            and self.flight.client_count > 0
-        ):
-            logging.info(
-                f"Interrupting simulation because {self.flight} has players and is already inflight "
-            )
-            return True
-        return False
-
-    def _halt_sim_for_player_at_ip(self) -> bool:
-        if (
-            self.settings.fast_forward_stop_condition
-            != FastForwardStopCondition.PLAYER_AT_IP
-        ):
-            return False
-
-        if self.flight.client_count == 0:
-            return False
-
-        ingress_waypoint_types = {
-            FlightWaypointType.INGRESS_BAI,
-            FlightWaypointType.INGRESS_CAS,
-            FlightWaypointType.INGRESS_DEAD,
-            FlightWaypointType.INGRESS_OCA_AIRCRAFT,
-            FlightWaypointType.INGRESS_OCA_RUNWAY,
-            FlightWaypointType.INGRESS_SEAD,
-            FlightWaypointType.INGRESS_STRIKE,
-            FlightWaypointType.INGRESS_AIR_ASSAULT,
-        }
-
-        flight_plan_has_ip = False
-        flight_plan_has_patrol_start = False  # BARCAP plans don't have IP, just a PATROL_TRACK at the start waypoint
-        flight_plan_has_nav = False  # CAS plans don't have IP, but has NAV points.
-        for waypoint_index in range(
-            self.waypoint_index, len(self.flight.flight_plan.waypoints)
-        ):
-            if (
-                self.flight.flight_plan.waypoints[waypoint_index].waypoint_type
-                in ingress_waypoint_types
-            ):
-                flight_plan_has_ip = True
-                break
-            if (
-                self.flight.flight_plan.waypoints[waypoint_index].waypoint_type
-                == FlightWaypointType.PATROL_TRACK
-            ):
-                flight_plan_has_patrol_start = True
-            if (
-                self.flight.flight_plan.waypoints[waypoint_index].waypoint_type
-                == FlightWaypointType.NAV
-            ):
-                flight_plan_has_nav = True
-
-        if flight_plan_has_ip:
-            return self.current_waypoint.waypoint_type in ingress_waypoint_types
-        if flight_plan_has_patrol_start:
-            return (
-                self.current_waypoint.waypoint_type == FlightWaypointType.PATROL_TRACK
-            )
-        if flight_plan_has_nav:
-            return self.current_waypoint.waypoint_type == FlightWaypointType.NAV
-
-        # Not a recognized flight plan type, stop sim to be on the safe side.
-        return True

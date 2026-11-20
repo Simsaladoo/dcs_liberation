@@ -6,8 +6,6 @@ max_ingress_distance_nm: 30
 min_ingress_distance_nm: 10
 rendezvous_altitude_ft_msl: 22000
 combat_altitude_ft_msl: 18000
-aewc:
-  duration_minutes: 240
 cap:
   duration_minutes: 30
   min_track_length_nm: 12
@@ -27,13 +25,10 @@ ground_unit_procurement_ratios:
     APC: 3
     IFV: 2
     Artillery: 1
-    SHORAD: 1
-    AAA: 1
+    SHORAD: 2
     Recon: 1
 helicopter:
     combat_altitude_ft_agl: 200
     rendezvous_altitude_ft_agl: 1500
     air_assault_nav_altitude_ft_agl: 1500
-tactics:
-    air_defence_evades_anti_radiation_missiles: false
-    air_to_air_missile_attack_range: ~
+

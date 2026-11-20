@@ -1,23 +1,22 @@
 import { renderWithProviders } from "../../testutils";
 import CullingExclusionZones from "./CullingExclusionZones";
 import { PropsWithChildren } from "react";
-import { vi } from "vitest";
 
 const mockCircle = jest.fn();
 const mockLayerGroup = jest.fn();
 const mockLayerControlOverlay = jest.fn();
-vi.mock("react-leaflet", () => ({
-  LayerGroup: (props: PropsWithChildren<object>) => {
+jest.mock("react-leaflet", () => ({
+  LayerGroup: (props: PropsWithChildren<any>) => {
     mockLayerGroup(props);
     return <>{props.children}</>;
   },
   LayersControl: {
-    Overlay: (props: PropsWithChildren<object>) => {
+    Overlay: (props: PropsWithChildren<any>) => {
       mockLayerControlOverlay(props);
       return <>{props.children}</>;
     },
   },
-  Circle: (props: React.ComponentProps<"circle">) => {
+  Circle: (props: any) => {
     mockCircle(props);
   },
 }));

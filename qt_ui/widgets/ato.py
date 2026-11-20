@@ -1,5 +1,4 @@
 """Widgets for displaying air tasking orders."""
-
 import logging
 from typing import Optional
 
@@ -9,13 +8,7 @@ from PySide6.QtCore import (
     QSize,
     Qt,
 )
-
-from PySide6.QtGui import (
-    QContextMenuEvent,
-    QAction,
-    QKeyEvent,
-)
-
+from PySide6.QtGui import QAction, QContextMenuEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QGroupBox,
@@ -149,22 +142,6 @@ class QFlightList(QListView):
 
         menu.exec_(event.globalPos())
 
-    def keyPressEvent(self, event: QKeyEvent) -> None:
-        if event.key() == Qt.Key.Key_Delete:
-            index = self.currentIndex()
-            if index.isValid():
-                row = index.row()
-                self.cancel_or_abort_flight(index)
-                # Keep a flight selected so repeated Delete clears consecutive
-                # flights: the same row now holds the next one (clamped to the
-                # new last row).
-                remaining = self.model().rowCount()
-                if remaining:
-                    self.setCurrentIndex(self.model().index(min(row, remaining - 1), 0))
-                event.accept()
-                return
-        super().keyPressEvent(event)
-
 
 class QFlightPanel(QGroupBox):
     """The flight display portion of the ATO panel.
@@ -269,8 +246,6 @@ class PackageDelegate(TwoColumnRowDelegate):
 
     def text_for(self, index: QModelIndex, row: int, column: int) -> str:
         package = self.package(index)
-        if package is None:
-            return ""
         if (row, column) == (0, 0):
             return f"{package.package_description} {package.target.name}"
         elif (row, column) == (0, 1):
@@ -285,14 +260,10 @@ class PackageDelegate(TwoColumnRowDelegate):
 
     def num_clients(self, index: QModelIndex) -> int:
         package = self.package(index)
-        if package is None:
-            return 0
         return sum(f.client_count for f in package.flights)
 
     def missing_pilots(self, index: QModelIndex) -> int:
         package = self.package(index)
-        if package is None:
-            return 0
         return sum(f.missing_pilots for f in package.flights)
 
 
@@ -352,23 +323,6 @@ class QPackageList(QListView):
         menu.addAction(delete_action)
 
         menu.exec_(event.globalPos())
-
-    def keyPressEvent(self, event: QKeyEvent) -> None:
-        if event.key() == Qt.Key.Key_Delete:
-            index = self.currentIndex()
-            if index.isValid():
-                row = index.row()
-                self.delete_package(index)
-                # Keep a package selected so repeated Delete clears consecutive
-                # packages: the same row now holds the next one (clamped to the
-                # new last row). If the package wasn't removed (its flights were
-                # only aborted, not cancelled), this re-selects it harmlessly.
-                remaining = self.model().rowCount()
-                if remaining:
-                    self.setCurrentIndex(self.model().index(min(row, remaining - 1), 0))
-                event.accept()
-                return
-        super().keyPressEvent(event)
 
 
 class QPackagePanel(QGroupBox):
@@ -475,30 +429,6 @@ class QAirTaskingOrderPanel(QSplitter):
 
         self.flight_panel = QFlightPanel(game_model)
         self.addWidget(self.flight_panel)
-
-    def select_flight_on_map(self, flight: Flight) -> None:
-        """Selects the package and flight owning the given flight.
-
-        Triggered when the player clicks a flight's route line on the web map.
-        """
-        packages = list(self.ato_model.ato.packages)
-        if flight.package not in packages:
-            return
-        package_row = packages.index(flight.package)
-        self.package_panel.package_list.selectionModel().setCurrentIndex(
-            self.ato_model.index(package_row, 0),
-            QItemSelectionModel.SelectionFlag.ClearAndSelect,
-        )
-
-        # Selecting the package synchronously triggers on_package_change, which
-        # sets the flight panel's package model. Now select the flight row.
-        if flight not in flight.package.flights:
-            return
-        flight_row = flight.package.flights.index(flight)
-        self.flight_panel.flight_list.selectionModel().setCurrentIndex(
-            self.flight_panel.flight_list.model().index(flight_row, 0),
-            QItemSelectionModel.SelectionFlag.ClearAndSelect,
-        )
 
     def on_package_change(self) -> None:
         """Sets the newly selected flight for display in the bottom panel."""

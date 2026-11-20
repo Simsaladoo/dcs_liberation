@@ -6,7 +6,7 @@ description: <p>Iranian 2010s faction</p>
 locales:
   - fa_IR
 aircrafts:
-  - F-14A Tomcat (Block 95-GR Export)
+  - F-14A Tomcat (Block 135-GR Late)
   - F-4E-45MC Phantom II
   - F-5E Tiger II
   - IL-76MD
@@ -14,7 +14,6 @@ aircrafts:
   - Mi-24P Hind-F
   - Mi-28N Havoc
   - MiG-21bis Fishbed-N
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
   - Mirage-F1EQ
   - Su-22M4 Fitter-K
@@ -29,7 +28,7 @@ frontline_units:
   - Chieftain Mk.3
   - BMP-1
   - BMP-2
-  - BTR-60
+  - BTR-80
   - M113
   - M60A3 "Patton"
   - T-72B with Kontakt-1 ERA
@@ -79,6 +78,3 @@ jtac_unit: MQ-9 Reaper
 liveries_overrides:
   F-14A Tomcat (Block 135-GR Late):
     - Rogue Nation(Top Gun - Maverick)
-weapons_introduction_year_overrides:
-    AIM-54C-MK47: 2050
-    AIM-54C-MK60: 2050

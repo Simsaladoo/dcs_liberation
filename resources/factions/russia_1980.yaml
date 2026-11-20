@@ -14,7 +14,6 @@ aircrafts:
   - MiG-23MLD Flogger-K
   - MiG-25PD Foxbat-E
   - MiG-27K Flogger-J2
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
   - MiG-31 Foxhound
   - Su-17M4 Fitter-K
@@ -32,13 +31,10 @@ frontline_units:
   - BMD-1
   - BMP-1
   - BRDM-2
-  - BRDM-2_malyutka
-  - BTR-70
+  - BTR-80
   - PT-76
   - T-55A
-  - T-62M
-  - ZSU-23-4 Shilka
-  - SA-9 Strela
+  - T-72B with Kontakt-1 ERA
 artillery_units: 
   - 2S1 Gvozdika
   - 2S9 Nona-S

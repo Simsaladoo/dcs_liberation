@@ -8,7 +8,6 @@ from game.ground_forces.combat_stance import CombatStance
 from game.theater import ControlPoint
 from .gameupdateevents import GameUpdateEvents
 from ..ato.airtaaskingorder import AirTaskingOrder
-from ..ato.flightstate.atdeparture import AtDeparture
 
 if TYPE_CHECKING:
     from ..game import Game
@@ -57,25 +56,6 @@ class MissionResultsProcessor:
 
             logging.info(f"{aircraft} destroyed from {squadron}")
             squadron.owned_aircraft -= 1
-
-            # Remove air losses from the flight. Remove the flight if all aircraft are lost.
-            # Remove the package if the flight is the last flight in the package.
-            # This logic is redundant if we are going to a new turn, since the whole ATO is
-            # regenerated. However if we want to keep the ATO to continue a turn, this update
-            # is necessary to make sure lost aircraft are removed from the ATO.
-            if loss.pilot is not None:
-                loss.flight.roster.remove_pilot(loss.pilot)
-            if loss.flight.count == 0:  # Last aircraft in the flight, remove the flight
-                # If no flights in package, generally indicates that the loss is an aircraft
-                # that is not assigned to a mission and is parked on the ground. There is no need
-                # to remove the aircraft from the ATO as it was never in the ATO in the first place.
-                if len(loss.flight.package.flights) == 0:
-                    continue
-                loss.flight.package.remove_flight(loss.flight)
-                if len(loss.flight.package.flights) == 0:
-                    loss.flight.squadron.coalition.ato.remove_package(
-                        loss.flight.package
-                    )
 
     @staticmethod
     def _commit_pilot_experience(ato: AirTaskingOrder) -> None:
@@ -168,21 +148,10 @@ class MissionResultsProcessor:
                 iads_network.update_network(events)
                 return
 
-    def commit_damaged_runways(self, debriefing: Debriefing) -> None:
+    @staticmethod
+    def commit_damaged_runways(debriefing: Debriefing) -> None:
         for damaged_runway in debriefing.damaged_runways:
             damaged_runway.damage_runway()
-            # Remove any flight in ATO scheduled to take off from the damaged runway.
-            for coalition in self.game.coalitions:
-                for package in coalition.ato.packages:
-                    for flight in package.flights:
-                        if flight.departure.name == damaged_runway.name and isinstance(
-                            flight.state, AtDeparture
-                        ):
-                            flight.package.remove_flight(flight)
-                            if len(flight.package.flights) == 0:
-                                flight.squadron.coalition.ato.remove_package(
-                                    flight.package
-                                )
 
     def commit_captures(self, debriefing: Debriefing, events: GameUpdateEvents) -> None:
         for captured in debriefing.base_captures:
@@ -220,10 +189,11 @@ class MissionResultsProcessor:
                 front_line.update_position()
                 events.update_front_line(front_line)
 
-                logging.debug(
-                    "Compute frontline progression for: %s to %s",
-                    cp.name,
-                    enemy_cp.name,
+                print(
+                    "Compute frontline progression for : "
+                    + cp.name
+                    + " to "
+                    + enemy_cp.name
                 )
 
                 delta = 0.0
@@ -234,10 +204,10 @@ class MissionResultsProcessor:
                 ally_units_alive = cp.base.total_armor
                 enemy_units_alive = enemy_cp.base.total_armor
 
-                logging.debug("Remaining allied units: %d", ally_units_alive)
-                logging.debug("Remaining enemy units: %d", enemy_units_alive)
-                logging.debug("Allied casualties: %d", ally_casualties)
-                logging.debug("Enemy casualties: %d", enemy_casualties)
+                print(f"Remaining allied units: {ally_units_alive}")
+                print(f"Remaining enemy units: {enemy_units_alive}")
+                print(f"Allied casualties {ally_casualties}")
+                print(f"Enemy casualties {enemy_casualties}")
 
                 ratio = (1.0 + enemy_casualties) / (1.0 + ally_casualties)
 
@@ -306,23 +276,22 @@ class MissionResultsProcessor:
                         CombatStance.DEFENSIVE,
                         CombatStance.AMBUSH,
                     ]:
-                        logging.debug(
-                            "Allied forces have adopted a defensive stance along the %s-%s frontline, making only limited progress.",
-                            cp.name,
-                            enemy_cp.name,
+                        print(
+                            f"Allied forces have adopted a defensive stance along the {cp.name}-{enemy_cp.name} "
+                            f"frontline, making only limited progress."
                         )
                         delta = MINOR_DEFEAT_INFLUENCE
 
                 # Handle the case where there are no casualties at all on either side but both sides still have units
                 if delta == 0.0:
-                    logging.debug("%s", status_msg)
+                    print(status_msg)
                     self.game.message(
                         "Frontline Report",
                         f"Our ground forces from {cp.name} reached a stalemate with enemy forces from {enemy_cp.name}.",
                     )
                 else:
                     if player_won:
-                        logging.debug("%s", status_msg)
+                        print(status_msg)
                         cp.base.affect_strength(delta)
                         enemy_cp.base.affect_strength(-delta)
                         self.game.message(
@@ -330,7 +299,7 @@ class MissionResultsProcessor:
                             f"Our ground forces from {cp.name} are making progress toward {enemy_cp.name}. {status_msg}",
                         )
                     else:
-                        logging.debug("%s", status_msg)
+                        print(status_msg)
                         enemy_cp.base.affect_strength(delta)
                         cp.base.affect_strength(-delta)
                         self.game.message(

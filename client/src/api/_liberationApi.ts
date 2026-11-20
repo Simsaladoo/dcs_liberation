@@ -162,15 +162,6 @@ const injectedRtkApi = api.injectEndpoints({
         method: "POST",
       }),
     }),
-    selectFlight: build.mutation<
-      SelectFlightApiResponse,
-      SelectFlightApiArg
-    >({
-      query: (queryArg) => ({
-        url: `/qt/select-flight/${queryArg.flightId}`,
-        method: "POST",
-      }),
-    }),
     listSupplyRoutes: build.query<
       ListSupplyRoutesApiResponse,
       ListSupplyRoutesApiArg
@@ -293,34 +284,29 @@ export type GetNavmeshApiArg = {
   forPlayer: boolean;
 };
 export type OpenNewFrontLinePackageDialogApiResponse =
-  /** status 200 Successful Response */ unknown;
+  /** status 200 Successful Response */ any;
 export type OpenNewFrontLinePackageDialogApiArg = {
   frontLineId: string;
 };
 export type OpenNewTgoPackageDialogApiResponse =
-  /** status 200 Successful Response */ unknown;
+  /** status 200 Successful Response */ any;
 export type OpenNewTgoPackageDialogApiArg = {
   tgoId: string;
 };
 export type OpenTgoInfoDialogApiResponse =
-  /** status 200 Successful Response */ unknown;
+  /** status 200 Successful Response */ any;
 export type OpenTgoInfoDialogApiArg = {
   tgoId: string;
 };
 export type OpenNewControlPointPackageDialogApiResponse =
-  /** status 200 Successful Response */ unknown;
+  /** status 200 Successful Response */ any;
 export type OpenNewControlPointPackageDialogApiArg = {
   cpId: string;
 };
 export type OpenControlPointInfoDialogApiResponse =
-  /** status 200 Successful Response */ unknown;
+  /** status 200 Successful Response */ any;
 export type OpenControlPointInfoDialogApiArg = {
   cpId: string;
-};
-export type SelectFlightApiResponse =
-  /** status 200 Successful Response */ unknown;
-export type SelectFlightApiArg = {
-  flightId: string;
 };
 export type ListSupplyRoutesApiResponse =
   /** status 200 Successful Response */ SupplyRoute[];
@@ -508,7 +494,6 @@ export const {
   useOpenTgoInfoDialogMutation,
   useOpenNewControlPointPackageDialogMutation,
   useOpenControlPointInfoDialogMutation,
-  useSelectFlightMutation,
   useListSupplyRoutesQuery,
   useListTgosQuery,
   useGetTgoByIdQuery,

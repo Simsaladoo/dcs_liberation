@@ -78,11 +78,11 @@ local unitPayloads = {
 			["name"] = "ANTISHIP",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{Rb15AI}",
+					["CLSID"] = "{Rb15}",
 					["num"] = 6,
 				},
 				[2] = {
-					["CLSID"] = "{Rb15AI}",
+					["CLSID"] = "{Rb15}",
 					["num"] = 2,
 				},
 				[3] = {

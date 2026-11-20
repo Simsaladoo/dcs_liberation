@@ -128,7 +128,7 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "<CLEAN>",
 					["num"] = 4,
 				},
 				[4] = {
@@ -136,7 +136,7 @@ local unitPayloads = {
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "<CLEAN>",
 					["num"] = 2,
 				},
 			},
@@ -178,15 +178,15 @@ local unitPayloads = {
 			["name"] = "Liberation SEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 5,
 				},
 				[2] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 4,
 				},
 				[4] = {
@@ -194,7 +194,7 @@ local unitPayloads = {
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 2,
 				},
 			},
@@ -207,23 +207,23 @@ local unitPayloads = {
 			["name"] = "Liberation CAS",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 5,
 				},
 				[2] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 4,
 				},
 				[4] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 2,
 				},
 			},
@@ -265,15 +265,15 @@ local unitPayloads = {
 			["name"] = "Liberation SEAD Escort",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 5,
 				},
 				[2] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 4,
 				},
 				[4] = {
@@ -281,7 +281,7 @@ local unitPayloads = {
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 2,
 				},
 			},
@@ -323,23 +323,23 @@ local unitPayloads = {
 			["name"] = "Liberation BAI",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 5,
 				},
 				[2] = {
-					["CLSID"] = "<CLEAN>",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 4,
 				},
 				[4] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 3,
 				},
 				[5] = {
-					["CLSID"] = "{AB8B8299-F1CC-4359-89B5-2172E0CF4A5A}",
+					["CLSID"] = "{ADD3FAE1-EBF6-4EF9-8EFC-B36B5DDF1E6B}",
 					["num"] = 2,
 				},
 			},
@@ -352,11 +352,11 @@ local unitPayloads = {
 			["name"] = "Liberation DEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 5,
 				},
 				[2] = {
-					["CLSID"] = "{C_A4E_AGM-45B_LAU34}",
+					["CLSID"] = "{AGM_45A}",
 					["num"] = 1,
 				},
 				[3] = {

@@ -1,106 +1,15 @@
-# 16.0.0
-
-Saves from 15.x are not compatible with 16.0.0.
-
-## Features/Improvements
-
-* **[Engine]** Support for DCS 2.9.28 including F-14B(U).
-* **[Mission Generation]** Automatic setup of Shrike fuzing when targeting SNR-75 (Fan Song), SNR-125 (Low Blow), 1S91 (Straight Flush), ST-68U (Tin Shield) and SON-9 (Fire Can) radars.
-* **[Mods]** CJS Super Hornet mod updated to version 2.4.5.
-* **[Mods]** JAS39 mod updated to version 1.8.5.
-* **[Mods]** UH-60L updated to version 2.15.
-* **[Mods]** VSN F-4B/C updated to version 2.9.14.207.
-
-## Fixes
-
-* **[Campaign]** Crash when selecting "No night missions".
-
-# 15.0.0
-
-Saves from 14.x are not compatible with 15.0.0.
-
-## Features/Improvements
-
-* **[Engine]** Support for DCS 2.9.27 including F-100D and F-14A (Export).
-* **[Engine]** Support for Kola map.
-* **[Engine]** Support for Cold War Germany map.
-* **[Campaign]** Make dawn/dusk/day/night times more accurate so that dawn/dusk missions do not happen during the dark in some seasons.
-* **[Campaign]** Automatic flight planning now targets enemy carriers and LHAs.
-* **[Campaign]** Campaign designers can define whether front line units travel on road or off road by setting the appropriate waypoint option for the M-113 unit defining the supply route. If the M-113 unit waypoints are set to travel on road, front line units will travel on road from where they are generated to their destinations. Otherwise, front line units will travel off road.
-* **[Campaign]** Campaign designers can define exclusion zones where front line units cannot be spawned using Free Form Polygons in the DCS Mission Editor. 
-* **[Data]** Updated weapons availability by year and fallbacks. Restricting weapons availability by campaign date is turned on by default.
-* **[Data]** Added A-6E AI unit
-* **[UI]** In the ATO widget, pressing delete will abort/cancel the selected package or flight.
-* **[UI]** Clicking on a flight plan in the map window will select the flight.
-
-
-# 14.1.0
-
-Saves from 14.x are compatible with 14.1.0.
-
-## Features/Improvements
-
-* **[Campaign]** Improved performance when tracking events in DCS to reduce stutters when large number of units are killed.
-* **[Data]** Added new units from Currenthill and Cold War packs. Added M1A2 Abrams SEP V3 and MaxxPro M-RAP. Updated factions data for new units.
-* **[Data]** Added fuel usage data for A-4EC, A-10A, A-10C, AV-8B, F-14A, F-14B, F-15C allowing for better fuel estimation during fast forward and more detailed kneeboard fuel status.
-* **[Data]** Updated hit point data for all units.
-
-# 14.0.0
-
-Saves from 13.x are not compatible with 14.0.0.
-
-## Features/Improvements
-
-* **[Engine]** Support for DCS 2.9.23.
-* **[Engine]** Support for MiG-29 Fulcrum (full fidelity version).
-* **[Engine]** Support for F-14A-135-GR Early.
-* **[Mission Generation]** Introduced optional turn-less mode which allows the player the choice to jump into another mission without ending the turn. Airborne flights at the end of the mission are persisted to the next mission. Liberation will continue to generate new missions for Blue and Red and the player is able to edit the ATO.
-* **[Mods]** A4EC mod version updated to 2.3.
-* **[UI]** Allow saving after fast forwarding manually with sim speed controls (--show-sim-speed-controls option).
-* **[UI]** Add new option to fast forward until player is at the IP.
-
-## Fixes
-
-* **[Campaign]** Units are restored to full health when repaired.
-* **[UI]** Air Wing and Transfers buttons disabled when no game is loaded as pressing them without a game loaded resulted in a crash.
-* **[UI]** A package is cancelled (deleted) when the last flight in the package is cancelled instead of showing "No mission".
-
-# 13.0.0
-
-Saves from 12.x are not compatible with 13.0.0.
-
-## Features/Improvements
-
-* **[Engine]** Support for DCS 2.9.12.5536.
-* **[Data]** Support for CH-47 Chinook.
-
-## Fixes
-
-* **[Data]** Added/updated CBU weapons data.
-* **[Data]** Added Strike mission type for KA-50 (all playable variants).
-* **[Mission Generation]** Fixed crash when using factions that have Eastern callsign conventions.
-* **[Mission Generation]** Fixed issues when spawning on carriers and FARPs in multiplayer sessions.
-
-
 # 12.0.0
 
 Saves from 11.x are not compatible with 12.0.0.
 
 ## Features/Improvements
 
-* **[Engine]** Support for DCS 2.9.9.2280.
-* **[Campaign]** Flights are assigned different callsigns appropriate to the faction.
 * **[Campaign]** Removed deprecated settings for generating persistent and invulnerable AWACs and tankers.
-* **[Data]** Added ability to restrict weapons usage for a faction to a different year from the nominal weapon introduction year. Updated faction data to restrict more advanced missiles from Soviet client states during the cold war. Updated Egypt 2000 faction to restrict AIM-120 usage.
-* **[Mission Generation]** Added option to skip combat when fast forwarding, which progresses fast forward as if the combat did not occur. Simplified fast forward settings by consolidating "Fast forward mission to first contact" and "Player missions interrupt fast forward" into a single setting and expanding options for "Auto-resolve combat during fast-forward (WIP)".
 * **[Mods]** F/A-18 E/F/G Super Hornet mod version updated to 2.3.
+* **[Campaign]** Do not allow aircraft from a captured control point to retreat if the captured control point has a damaged runway.
 
 ## Fixes
 
-* **[Data]** Added/updated weapons data for F4E weapons such as AIM-7, AIM-9, AGM-12, AGM-45 and AGM-65.
-* **[Campaign]** Do not allow aircraft from a captured control point to retreat if the captured control point has a damaged runway.
-* **[Campaign]** Do not allow ground units to be transferred to LHAs, CVNs or off map spawns.
-* **[Mission Generation]** Fixed aircraft not spawning correctly on CVNs, LHAs and FARPs.
 
 # 11.1.1
 

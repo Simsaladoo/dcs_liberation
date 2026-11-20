@@ -4,8 +4,6 @@ local WRITESTATE_SCHEDULE_IN_SECONDS = 60
 logger = mist.Logger:new("DCSLiberation", "info")
 logger:info("Check that json.lua is loaded : json = "..tostring(json))
 
-last_write_simulation_time_seconds = 0
-simulation_time_seconds = 0
 crash_events = {} -- killed aircraft will be added via S_EVENT_CRASH event
 dead_events = {} -- killed units will be added via S_EVENT_DEAD event
 unit_lost_events = {} -- killed units will be added via S_EVENT_UNIT_LOST
@@ -29,10 +27,6 @@ local function messageAll(message)
 end
 
 function write_state()
-    if not mission_ended and simulation_time_seconds - last_write_simulation_time_seconds < WRITESTATE_SCHEDULE_IN_SECONDS then
-        return nil
-    end
-
     local _debriefing_file_location = debriefing_file_location
     if not debriefing_file_location then 
         _debriefing_file_location = "[nil]"
@@ -49,7 +43,6 @@ function write_state()
         ["destroyed_objects_positions"] = destroyed_objects_positions,
 		["killed_ground_units"] = killed_ground_units,
 		["unit_hit_point_updates"] = unit_hit_point_updates,
-		["simulation_time_seconds"] = simulation_time_seconds
     }
     if not json then
         local message = string.format("Unable to save DCS Liberation state to %s, JSON library is not loaded !", _debriefing_file_location)
@@ -58,7 +51,6 @@ function write_state()
     end
     fp:write(json:encode(game_state))
     fp:close()
-    last_write_simulation_time_seconds = simulation_time_seconds
 end
 
 local function canWrite(name)
@@ -142,8 +134,8 @@ write_state_error_handling = function()
         _debriefing_file_location = "[nil]"
         logger:error("Unable to find where to write DCS Liberation state")
     end
-    write_success, return_value = pcall(write_state)
-    if write_success then
+
+    if pcall(write_state) then
     else
 	    messageAll("Unable to write DCS Liberation state to ".._debriefing_file_location..
                 "\nYou can abort the mission in DCS Liberation.\n"..
@@ -168,9 +160,6 @@ end
 
 activeWeapons = {}
 local function onEvent(event)
-
-	simulation_time_seconds = event.time
-
     if event.id == world.event.S_EVENT_CRASH and event.initiator then
         crash_events[#crash_events + 1] = event.initiator.getName(event.initiator)
         write_state()
@@ -187,19 +176,16 @@ local function onEvent(event)
     end
 
     if event.id == world.event.S_EVENT_DEAD and event.initiator then
-	    get_initiator_name_success, initiator_name = pcall(event.initiator.getName, event.initiator)
-		if get_initiator_name_success then
-			dead_events[#dead_events + 1] = event.initiator.getName(event.initiator)
-			local position = event.initiator.getPosition(event.initiator)
-			local destruction = {}
-			destruction.x = position.p.x
-			destruction.y = position.p.y
-			destruction.z = position.p.z
-			destruction.type = event.initiator:getTypeName()
-			destruction.orientation = mist.getHeading(event.initiator) * 57.3
-			destroyed_objects_positions[#destroyed_objects_positions + 1] = destruction
-			write_state()
-		end
+        dead_events[#dead_events + 1] = event.initiator.getName(event.initiator)
+        local position = event.initiator.getPosition(event.initiator)
+        local destruction = {}
+        destruction.x = position.p.x
+        destruction.y = position.p.y
+        destruction.z = position.p.z
+        destruction.type = event.initiator:getTypeName()
+        destruction.orientation = mist.getHeading(event.initiator) * 57.3
+        destroyed_objects_positions[#destroyed_objects_positions + 1] = destruction
+        write_state()
     end
 	
 	if event.id == world.event.S_EVENT_HIT then

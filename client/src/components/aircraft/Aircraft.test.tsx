@@ -1,11 +1,10 @@
 import Aircraft from "./Aircraft";
 import { render } from "@testing-library/react";
 import { Icon } from "leaflet";
-import { vi } from "vitest";
 
 const mockMarker = jest.fn();
-vi.mock("react-leaflet", () => ({
-  Marker: (props: React.ComponentProps<"div">) => {
+jest.mock("react-leaflet", () => ({
+  Marker: (props: any) => {
     mockMarker(props);
   },
 }));

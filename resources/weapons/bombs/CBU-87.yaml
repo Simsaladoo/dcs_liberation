@@ -1,6 +1,5 @@
 name: CBU-87
 year: 1986
-fallback: CBU-52B
+fallback: Mk 82
 clsids:
   - "{CBU-87}"
-  - "{HB_CBU-87_SWA}"

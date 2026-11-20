@@ -1,16 +1,15 @@
 import { renderWithProviders } from "../../testutils";
 import AirDefenseRangeLayer, { colorFor } from "./AirDefenseRangeLayer";
 import { PropsWithChildren } from "react";
-import { vi } from "vitest";
 
 const mockLayerGroup = jest.fn();
 const mockCircle = jest.fn();
-vi.mock("react-leaflet", () => ({
-  LayerGroup: (props: PropsWithChildren<object>) => {
+jest.mock("react-leaflet", () => ({
+  LayerGroup: (props: PropsWithChildren<any>) => {
     mockLayerGroup(props);
     return <>{props.children}</>;
   },
-  Circle: (props: React.ComponentProps<"circle">) => {
+  Circle: (props: any) => {
     mockCircle(props);
   },
 }));

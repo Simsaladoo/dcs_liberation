@@ -34,7 +34,7 @@ DEFAULT_BUDGET = 2000
 @dataclass(frozen=True)
 class Campaign:
     name: str
-    theater: str
+    menu_thumbnail_dcs_relative_path: Path
     authors: str
     description: str
 
@@ -91,7 +91,7 @@ class Campaign:
 
         return cls(
             data["name"],
-            data["theater"],
+            TheaterLoader(data["theater"].lower()).menu_thumbnail_dcs_relative_path,
             data.get("authors", "???"),
             data.get("description", ""),
             (version.major, version.minor),

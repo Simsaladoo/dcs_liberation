@@ -8,7 +8,6 @@ import uuid
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, MAXYEAR, timedelta
 from enum import Enum, IntEnum, auto, unique
 from functools import cached_property, total_ordering
 from typing import (
@@ -62,7 +61,7 @@ from game.sidc import (
 from game.theater.presetlocation import PresetLocation
 from game.utils import Distance, Heading, meters
 from .base import Base
-from .frontline import FrontLine, FrontLinePoint
+from .frontline import FrontLine
 from .missiontarget import MissionTarget
 from .theatergroundobject import (
     GenericCarrierGroundObject,
@@ -244,48 +243,43 @@ class GroundUnitAllocations:
 @dataclass
 class RunwayStatus:
     damaged: bool = False
-    _repaired_time: Optional[datetime] = None
-    _max_time: datetime = datetime(year=MAXYEAR, month=1, day=1)
+    repair_turns_remaining: Optional[int] = None
 
     def damage(self) -> None:
         self.damaged = True
         # If the runway is already under repair and is damaged again, progress
         # is reset.
-        self._repaired_time = self._max_time
+        self.repair_turns_remaining = None
 
     def repair(self) -> None:
-        self._repaired_time = None
+        self.repair_turns_remaining = None
         self.damaged = False
 
-    def begin_repair(self, time: datetime) -> None:
-        if self._repaired_time is not None:
+    def begin_repair(self) -> None:
+        if self.repair_turns_remaining is not None:
             logging.error("Runway already under repair. Restarting.")
-        self._repaired_time = time
+        self.repair_turns_remaining = 4
+
+    def process_turn(self) -> None:
+        if self.repair_turns_remaining is not None:
+            if self.repair_turns_remaining == 1:
+                self.repair()
+            else:
+                self.repair_turns_remaining -= 1
 
     @property
     def needs_repair(self) -> bool:
-        return self.damaged and self._repaired_time == self._max_time
+        return self.damaged and self.repair_turns_remaining is None
 
     def describe(self) -> str:
         if not self.damaged:
             return "operational"
 
-        if self._repaired_time == self._max_time:
+        turns_remaining = self.repair_turns_remaining
+        if turns_remaining is None:
             return "damaged"
 
-        return f"repairing, ETA {self._repaired_time}"
-
-    def update_repair_status(self, time: datetime) -> None:
-        if self._repaired_time is None:
-            logging.error(f"Runway at {self} is not damaged")
-            return
-        if self._repaired_time < time:
-            self.repair()
-
-    def is_repairing(self) -> bool:
-        if not self.damaged:
-            return False
-        return self._repaired_time == self._max_time
+        return f"repairing, {turns_remaining} turns remaining"
 
 
 @total_ordering
@@ -351,7 +345,7 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         self.front_lines: dict[ControlPoint, FrontLine] = {}
         # TODO: Should be Airbase specific.
         self.connected_points: List[ControlPoint] = []
-        self.convoy_routes: Dict[ControlPoint, Tuple[FrontLinePoint, ...]] = {}
+        self.convoy_routes: Dict[ControlPoint, Tuple[Point, ...]] = {}
         self.shipping_lanes: Dict[ControlPoint, Tuple[Point, ...]] = {}
         self.base: Base = Base()
         self.cptype = cptype
@@ -478,7 +472,8 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
 
     @property
     @abstractmethod
-    def heading(self) -> Heading: ...
+    def heading(self) -> Heading:
+        ...
 
     def __str__(self) -> str:
         return self.name
@@ -599,7 +594,8 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
 
     @property
     @abstractmethod
-    def can_deploy_ground_units(self) -> bool: ...
+    def can_deploy_ground_units(self) -> bool:
+        ...
 
     @property
     @abstractmethod
@@ -610,15 +606,13 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         """
         ...
 
-    def convoy_origin_for(self, destination: ControlPoint) -> FrontLinePoint:
+    def convoy_origin_for(self, destination: ControlPoint) -> Point:
         return self.convoy_route_to(destination)[0]
 
-    def convoy_route_to(self, destination: ControlPoint) -> Sequence[FrontLinePoint]:
+    def convoy_route_to(self, destination: ControlPoint) -> Sequence[Point]:
         return self.convoy_routes[destination]
 
-    def create_convoy_route(
-        self, to: ControlPoint, waypoints: Iterable[FrontLinePoint]
-    ) -> None:
+    def create_convoy_route(self, to: ControlPoint, waypoints: Iterable[Point]) -> None:
         self.connected_points.append(to)
         self.stances[to.id] = CombatStance.DEFENSIVE
         self.convoy_routes[to] = tuple(waypoints)
@@ -886,7 +880,8 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         return None
 
     @abstractmethod
-    def can_operate(self, aircraft: AircraftType) -> bool: ...
+    def can_operate(self, aircraft: AircraftType) -> bool:
+        ...
 
     def unclaimed_parking(self) -> int:
         return self.total_aircraft_parking - self.allocated_aircraft().total
@@ -897,7 +892,8 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         theater: ConflictTheater,
         conditions: Conditions,
         dynamic_runways: Dict[str, RunwayData],
-    ) -> RunwayData: ...
+    ) -> RunwayData:
+        ...
 
     def stub_runway_data(self) -> RunwayData:
         return RunwayData(
@@ -914,11 +910,13 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
 
     @property
     @abstractmethod
-    def runway_is_destroyable(self) -> bool: ...
+    def runway_is_destroyable(self) -> bool:
+        ...
 
     @property
     @abstractmethod
-    def runway_status(self) -> RunwayStatus: ...
+    def runway_status(self) -> RunwayStatus:
+        ...
 
     @abstractmethod
     def describe_runway_status(self) -> str | None:
@@ -928,14 +926,11 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
     def runway_can_be_repaired(self) -> bool:
         return self.runway_status.needs_repair
 
-    def begin_runway_repair(self, time: datetime) -> None:
+    def begin_runway_repair(self) -> None:
         if not self.runway_can_be_repaired:
             logging.error(f"Cannot repair runway at {self}")
             return
-        runway_repair_completion_time = (
-            time + self.coalition.faction.runway_repair_duration
-        )
-        self.runway_status.begin_repair(runway_repair_completion_time)
+        self.runway_status.begin_repair()
 
     def process_turn(self, game: Game) -> None:
         # We're running at the end of the turn, so the time right now is irrelevant, and
@@ -943,6 +938,10 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         # matter though, because the first thing the start of turn action will do is
         # clear the ATO and replan the airlifts with the correct time.
         self.ground_unit_orders.process(game, game.conditions.start_time)
+
+        runway_status = self.runway_status
+        if runway_status is not None:
+            runway_status.process_turn()
 
         # Process movements for ships control points group
         if self.target_position is not None:
@@ -956,8 +955,6 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
                     ground_object.position.x = ground_object.position.x + delta.x
                     ground_object.position.y = ground_object.position.y + delta.y
                     for group in ground_object.groups:
-                        group.position.x += delta.x
-                        group.position.y += delta.y
                         for u in group.units:
                             u.position.x = u.position.x + delta.x
                             u.position.y = u.position.y + delta.y
@@ -1077,11 +1074,13 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
 
     @property
     @abstractmethod
-    def category(self) -> str: ...
+    def category(self) -> str:
+        ...
 
     @property
     @abstractmethod
-    def status(self) -> ControlPointStatus: ...
+    def status(self) -> ControlPointStatus:
+        ...
 
 
 class Airfield(ControlPoint):
@@ -1290,7 +1289,7 @@ class NavalControlPoint(ControlPoint, ABC):
         if self.runway_is_operational():
             return f"Flight deck {self.runway_status.describe()}"
         # Special handling for not operational carriers/LHAs
-        return "Sunk"
+        return f"Sunk"
 
     @property
     def runway_can_be_repaired(self) -> bool:

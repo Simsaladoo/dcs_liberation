@@ -10,8 +10,7 @@ from dcs.unit import Skill
 from dcs.unitgroup import FlyingGroup
 
 from game.ato import Flight, FlightType
-from game.callsigns.callsign import callsign_for_support_unit
-from game.callsigns.callsigngenerator import Callsign, FlightCallsignGenerator
+from game.callsigns import callsign_for_support_unit
 from game.data.weapons import Pylon
 from game.missiongenerator.logisticsgenerator import LogisticsGenerator
 from game.missiongenerator.missiondata import AwacsInfo, MissionData, TankerInfo
@@ -25,7 +24,6 @@ from .aircraftpainter import AircraftPainter
 from .bingoestimator import BingoEstimator
 from .flightdata import FlightData
 from .waypoints import WaypointGenerator
-from .weaponsconfigurator import WeaponsConfigurator
 from ...ato.flightmember import FlightMember
 
 if TYPE_CHECKING:
@@ -116,8 +114,6 @@ class FlightGroupConfigurator:
             divert_position,
             self.flight.flight_plan.waypoints,
         )
-
-        self.set_callsigns()
 
         return FlightData(
             package=self.flight.package,
@@ -246,20 +242,13 @@ class FlightGroupConfigurator:
 
         loadout = member.loadout
         if self.game.settings.restrict_weapons_by_date:
-            loadout = loadout.degrade_for_date(
-                self.flight.unit_type,
-                self.game.date,
-                self.flight.squadron.coalition.faction,
-            )
+            loadout = loadout.degrade_for_date(self.flight.unit_type, self.game.date)
 
         for pylon_number, weapon in loadout.pylons.items():
             if weapon is None:
                 continue
             pylon = Pylon.for_aircraft(self.flight.unit_type, pylon_number)
-            settings = WeaponsConfigurator.settings_for_weapon_target(
-                weapon, self.flight.package.target
-            )
-            pylon.equip(unit, weapon, settings)
+            pylon.equip(unit, weapon)
 
     def setup_fuel(self) -> None:
         fuel = self.flight.state.estimate_fuel()
@@ -280,17 +269,3 @@ class FlightGroupConfigurator:
                 # our own tracking, so undo that.
                 # https://github.com/pydcs/dcs/commit/303a81a8e0c778599fe136dd22cb2ae8123639a6
                 unit.fuel = self.flight.unit_type.dcs_unit_type.fuel_max
-
-    def set_callsigns(self) -> None:
-        if self.flight.callsign is None:
-            return
-        for unit_index, unit in enumerate(self.group.units):
-            unit_callsign = self.flight.callsign.unit_callsign(unit_index + 1)
-            if (
-                unit_callsign.name is None
-            ):  # pydcs needs unit.callsign to be set for eastern callsigns
-                unit.callsign = str(unit_callsign)
-            else:  # Use western callsign
-                unit.callsign_dict = unit_callsign.pydcs_dict(
-                    country=self.flight.country
-                )

@@ -36,7 +36,7 @@ from .theater.theatergroundobject import (
     TheaterGroundObject,
 )
 from .theater.transitnetwork import TransitNetwork, TransitNetworkBuilder
-from .timeofday import TimeOfDay, from_datetime
+from .timeofday import TimeOfDay
 from .turnstate import TurnState
 from .weather.conditions import Conditions
 
@@ -122,15 +122,10 @@ class Game:
                 TimeOfDay.Day
             )
         else:
-            start_datetime = datetime.combine(self.date, start_time)
             self.time_of_day_offset_for_start_time = list(TimeOfDay).index(
-                from_datetime(start_datetime, self.theater.terrain)
+                self.theater.daytime_map.best_guess_time_of_day_at(start_time)
             )
-        # self.conditions.start_time is the time at the start of a turn and does not change within a turn.
-        # self.simulation_time tracks time progression within a turn and is synchronized with the
-        # MissionSimulation object.
         self.conditions = self.generate_conditions(forced_time=start_time)
-        self.simulation_time = self.conditions.start_time
 
         self.sanitize_sides(player_faction, enemy_faction)
         self.blue = Coalition(self, player_faction, player_budget, player=True)
@@ -296,7 +291,6 @@ class Game:
         # turn 1.
         if self.turn > 1:
             self.conditions = self.generate_conditions()
-            self.simulation_time = self.conditions.start_time
 
     def begin_turn_0(self) -> None:
         """Initialization for the first turn of the game."""
@@ -432,12 +426,6 @@ class Game:
         turn_state = self.check_win_loss()
         if turn_state in (TurnState.LOSS, TurnState.WIN):
             return self.process_win_loss(turn_state)
-
-        # Update runway status ahead of threat/cull zone calculations and mission planning
-        # so that runway status is correctly handled.
-        for control_point in self.theater.controlpoints:
-            if not control_point.runway_is_operational():
-                control_point.runway_status.update_repair_status(self.simulation_time)
 
         # Plan flights & combat for next turn
         with logged_duration("Threat zone computation"):
@@ -614,10 +602,3 @@ class Game:
             )
         elif turn_state is TurnState.LOSS:
             self.message("Game Over, you lose. Start a new campaign to continue.")
-
-    def ato_has_clients(self) -> bool:
-        for package in self.blue.ato.packages:
-            for flight in package.flights:
-                if flight.client_count > 0:
-                    return True
-        return False

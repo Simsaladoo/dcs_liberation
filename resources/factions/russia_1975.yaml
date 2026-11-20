@@ -13,7 +13,6 @@ aircrafts:
   - MiG-21bis Fishbed-N
   - MiG-23MLD Flogger-K
   - MiG-25PD Foxbat-E
-  - MIG-29-FULCRUM
   - MiG-29A Fulcrum-A
   - Su-17M4 Fitter-K
   - Su-24M Fencer-D
@@ -28,13 +27,10 @@ frontline_units:
   - BMD-1
   - BMP-1
   - BRDM-2
-  - BRDM-2_malyutka
-  - BTR-70
+  - BTR-80
   - PT-76
   - SAM SA-8 Osa "Gecko" TEL
   - T-55A
-  - T-62M
-  - ZSU-23-4 Shilka
 artillery_units:
   - 2S1 Gvozdika
   - 2S9 Nona-S

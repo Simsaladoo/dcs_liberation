@@ -22,7 +22,6 @@ https://forums.eagle.ru/showthread.php?t=206360 claims that kneeboard pages can
 only be added per airframe, so PvP missions where each side have the same
 aircraft will be able to see the enemy's kneeboard for the same airframe.
 """
-
 import datetime
 import math
 import textwrap
@@ -778,7 +777,7 @@ class KneeboardGenerator(MissionInfoGenerator):
 
         if flight.aircraft_type.utc_kneeboard:
             zoned_time = self.game.conditions.start_time.replace(
-                tzinfo=self.game.theater.terrain.utc_offset
+                tzinfo=self.game.theater.timezone
             ).astimezone(datetime.timezone.utc)
         else:
             zoned_time = self.game.conditions.start_time

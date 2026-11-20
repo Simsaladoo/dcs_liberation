@@ -33,6 +33,5 @@ interface RulerOptions {
 }
 
 declare namespace L.control {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  function ruler (_options: RulerOptions) : L.Control {}
+  function ruler (options: RulerOptions) : L.Control {}
 }
