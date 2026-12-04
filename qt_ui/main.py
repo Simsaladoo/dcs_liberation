@@ -159,7 +159,6 @@ def run_ui(create_game_params: CreateGameParams | None, ui_flags: UiFlags) -> No
 
     # Start window
     window = QLiberationWindow(game, ui_flags)
-    window.showMaximized()
     splash.finish(window)
     qt_execution_code = app.exec_()
 

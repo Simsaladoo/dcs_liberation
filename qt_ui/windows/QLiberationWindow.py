@@ -99,14 +99,27 @@ class QLiberationWindow(QMainWindow):
         self.initMenuBar()
         self.connectSignals()
 
-        # Default to maximized on the main display if we don't have any persistent
-        # configuration.
+        # Default to a sensible windowed size on first launch if we don't have any
+        # persistent configuration. Overridden by the saved configuration if it exists.
         screen = QGuiApplication.primaryScreen().availableSize()
-        self.setGeometry(0, 0, screen.width(), screen.height())
-        self.setWindowState(Qt.WindowMaximized)
+        default_width = min(1400, screen.width())
+        default_height = min(900, screen.height())
+        self.setGeometry(
+            (screen.width() - default_width) // 2,
+            (screen.height() - default_height) // 2,
+            default_width,
+            default_height,
+        )
 
         # But override it with the saved configuration if it exists.
         self._restore_window_geometry()
+
+        # Show the window respecting the restored state. On first launch (no saved
+        # state) this opens as a normal window, not maximized/fullscreen.
+        if self.windowState() & Qt.WindowMaximized:
+            self.showMaximized()
+        else:
+            self.showNormal()
 
         if self.game is None:
             last_save_file = liberation_install.get_last_save_file()
@@ -588,13 +601,18 @@ class QLiberationWindow(QMainWindow):
 
     def _restore_window_geometry(self) -> None:
         settings = self._qsettings()
-        self.restoreGeometry(settings.value("geometry"))
-        self.restoreState(settings.value("windowState"))
+        geometry = settings.value("geometry")
+        window_state = settings.value("windowState")
+        if geometry is not None:
+            self.restoreGeometry(geometry)
+        if window_state is not None:
+            self.restoreState(window_state)
 
     def _save_window_geometry(self) -> None:
         settings = self._qsettings()
         settings.setValue("geometry", self.saveGeometry())
         settings.setValue("windowState", self.saveState())
+        settings.sync()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         result = QMessageBox.question(
@@ -604,8 +622,11 @@ class QLiberationWindow(QMainWindow):
             QMessageBox.Yes | QMessageBox.No,
         )
         if result == QMessageBox.Yes:
-            self._disconnect_log_signals()
-            self._save_window_geometry()
+            try:
+                self._disconnect_log_signals()
+            finally:
+                # Always persist window geometry, even if signal cleanup fails.
+                self._save_window_geometry()
             super().closeEvent(event)
             self.dialog = None
             for window in QApplication.topLevelWidgets():
