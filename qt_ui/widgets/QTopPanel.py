@@ -22,8 +22,9 @@ from qt_ui.simcontroller import SimController
 from qt_ui.uiflags import UiFlags
 from qt_ui.widgets.QBudgetBox import QBudgetBox
 from qt_ui.widgets.QConditionsWidget import QConditionsWidget
-from qt_ui.widgets.QFactionsInfos import QFactionsInfos
 from qt_ui.widgets.QIntelBox import QIntelBox
+from qt_ui.widgets.QPlayerPilotsWidget import QPlayerPilotsWidget
+from qt_ui.widgets.QFactionsInfos import QFactionsInfos
 from qt_ui.widgets.clientslots import MaxPlayerCount
 from qt_ui.widgets.simspeedcontrols import SimSpeedControls
 from qt_ui.windows.GameUpdateSignal import GameUpdateSignal
@@ -72,6 +73,8 @@ class QTopPanel(QFrame):
 
         self.intel_box = QIntelBox(self.game)
 
+        self.player_pilots_box = QPlayerPilotsWidget(self.game_model)
+
         self.proceedBox = QGroupBox("Proceed")
         self.proceedBoxLayout = QHBoxLayout()
         if ui_flags.show_sim_speed_controls:
@@ -87,6 +90,7 @@ class QTopPanel(QFrame):
         self.layout.addWidget(self.conditionsWidget)
         self.layout.addWidget(self.budgetBox)
         self.layout.addWidget(self.intel_box)
+        self.layout.addWidget(self.player_pilots_box)
         self.layout.addStretch(1)
         self.layout.addWidget(self.proceedBox)
 
@@ -117,6 +121,7 @@ class QTopPanel(QFrame):
         self.intel_box.set_game(game)
         self.budgetBox.setGame(game)
         self.factionsInfos.setGame(game)
+        self.player_pilots_box.set_game(game)
 
         self.passTurnButton.setEnabled(True)
         if game and game.turn > 0:

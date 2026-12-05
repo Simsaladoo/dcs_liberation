@@ -1,4 +1,6 @@
-from PySide6.QtWidgets import QLabel, QHBoxLayout, QGroupBox, QPushButton
+from PySide6.QtCore import Qt, QEvent
+from PySide6.QtGui import QCursor
+from PySide6.QtWidgets import QLabel, QHBoxLayout, QGroupBox, QPushButton, QToolTip
 
 import qt_ui.uiconstants as CONST
 from game import Game
@@ -13,6 +15,8 @@ class QBudgetBox(QGroupBox):
 
     def __init__(self, game: Game):
         super(QBudgetBox, self).__init__("Budget")
+        self.setToolTip("Current coalition budget and player income")
+        self.setAttribute(Qt.WA_Hover, True)
 
         self.game = game
 
@@ -26,6 +30,13 @@ class QBudgetBox(QGroupBox):
         self.layout = QHBoxLayout()
         self.layout.addWidget(self.finances)
         self.setLayout(self.layout)
+
+    def event(self, event):
+        if event.type() == QEvent.HoverMove and self.toolTip():
+            QToolTip.showText(QCursor.pos(), self.toolTip(), self)
+        elif event.type() == QEvent.HoverLeave:
+            QToolTip.hideText()
+        return super().event(event)
 
     def setBudget(self, budget, reward):
         """

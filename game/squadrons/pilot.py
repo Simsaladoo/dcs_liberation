@@ -9,6 +9,8 @@ from faker import Faker
 @dataclass
 class PilotRecord:
     missions_flown: int = field(default=0)
+    kills: int = field(default=0)
+    crashes: int = field(default=0)
 
 
 @unique

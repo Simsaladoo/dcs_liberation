@@ -1,11 +1,14 @@
 from typing import Optional
 
+from PySide6.QtCore import Qt, QEvent
+from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QToolTip,
 )
 
 from game import Game
@@ -17,6 +20,8 @@ class QIntelBox(QGroupBox):
     def __init__(self, game: Game) -> None:
         super().__init__("Intel")
         self.setProperty("style", "IntelSummary")
+        self.setToolTip("Campaign intelligence - air superiority, front line, and economic strength")
+        self.setAttribute(Qt.WA_Hover, True)
 
         self.game = game
 
@@ -53,6 +58,13 @@ class QIntelBox(QGroupBox):
         self.update_summary()
 
         self.details_window: Optional[IntelWindow] = None
+
+    def event(self, event):
+        if event.type() == QEvent.HoverMove and self.toolTip():
+            QToolTip.showText(QCursor.pos(), self.toolTip(), self)
+        elif event.type() == QEvent.HoverLeave:
+            QToolTip.hideText()
+        return super().event(event)
 
     def set_game(self, game: Optional[Game]) -> None:
         self.game = game

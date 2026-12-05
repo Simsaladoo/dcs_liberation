@@ -44,6 +44,15 @@ class MissionResultsProcessor:
                 or not self.game.settings.invulnerable_player_pilots
             ):
                 loss.pilot.kill()
+                if loss.pilot.player:
+                    # A player pilot whose aircraft was destroyed crashed.
+                    # Note: per-pilot kills cannot be attributed from the current
+                    # debriefing data -- the DCS Lua plugin records kill *targets*
+                    # (resources/plugins/base/dcs_liberation.lua S_EVENT_KILL) but
+                    # never the killer/initiator, so we don't know which pilot made
+                    # the kill. The PilotRecord.kills field stays at 0 until the Lua
+                    # side records killers.
+                    loss.pilot.record.crashes += 1
             squadron = loss.flight.squadron
             aircraft = loss.flight.unit_type
             available = squadron.owned_aircraft
