@@ -14,7 +14,12 @@ from PySide6.QtWidgets import (
 )
 
 from qt_ui import liberation_install, liberation_theme
-from qt_ui.liberation_theme import THEMES, get_theme_index, set_theme_index
+from qt_ui.liberation_theme import (
+    THEMES,
+    apply_theme,
+    get_theme_index,
+    set_theme_index,
+)
 
 
 class QLiberationPreferences(QFrame):
@@ -32,13 +37,18 @@ class QLiberationPreferences(QFrame):
 
         self.edit_dcs_install_dir.setMinimumWidth(300)
         self.edit_saved_game_dir.setMinimumWidth(300)
+        self.edit_saved_game_dir.setToolTip("Path to your DCS Saved Games folder")
+        self.edit_dcs_install_dir.setToolTip("Path to your DCS installation folder")
 
         self.browse_saved_game = QPushButton("Browse...")
         self.browse_saved_game.clicked.connect(self.on_browse_saved_games)
+        self.browse_saved_game.setToolTip("Browse for the DCS Saved Games folder")
         self.browse_install_dir = QPushButton("Browse...")
         self.browse_install_dir.clicked.connect(self.on_browse_installation_dir)
+        self.browse_install_dir.setToolTip("Browse for the DCS installation folder")
         self.themeSelect = QComboBox()
         [self.themeSelect.addItem(y["themeName"]) for x, y in THEMES.items()]
+        self.themeSelect.setToolTip("Select the application theme")
 
         self.initUi()
 
@@ -61,7 +71,7 @@ class QLiberationPreferences(QFrame):
         )
         layout.addWidget(self.edit_dcs_install_dir, 3, 0, alignment=Qt.AlignRight)
         layout.addWidget(self.browse_install_dir, 3, 1, alignment=Qt.AlignRight)
-        layout.addWidget(QLabel("<strong>Theme (Requires Restart)</strong>"), 4, 0)
+        layout.addWidget(QLabel("<strong>Theme</strong>"), 4, 0)
         layout.addWidget(self.themeSelect, 4, 1, alignment=Qt.AlignRight)
         self.themeSelect.setCurrentIndex(get_theme_index())
 
@@ -148,4 +158,5 @@ class QLiberationPreferences(QFrame):
         liberation_install.setup(self.saved_game_dir, self.dcs_install_dir)
         liberation_install.save_config()
         liberation_theme.save_theme_config()
+        apply_theme()
         return True

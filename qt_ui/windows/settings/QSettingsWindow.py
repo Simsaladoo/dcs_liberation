@@ -362,9 +362,11 @@ class QSettingsWindow(QDialog):
             if amount > 0:
                 btn = QPushButton("Cheat +" + str(amount) + "M")
                 btn.setProperty("style", "btn-success")
+                btn.setToolTip(f"Add ${amount}M to the blue coalition budget")
             else:
                 btn = QPushButton("Cheat " + str(amount) + "M")
                 btn.setProperty("style", "btn-danger")
+                btn.setToolTip(f"Remove ${abs(amount)}M from the blue coalition budget")
             btn.clicked.connect(self.cheatLambda(amount))
             self.moneyCheatBoxLayout.addWidget(btn, i / 2, i % 2)
         self.cheatLayout.addWidget(self.moneyCheatBox, stretch=1)

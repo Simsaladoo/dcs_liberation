@@ -15,6 +15,37 @@ from .flighttype import FlightType
 if TYPE_CHECKING:
     from .flight import Flight
 
+# Whether all payload .lua files have been pre-registered in pydcs's cache so that
+# malformed mod files (missing the ["unitType"] header) don't cause KeyError in
+# load_payloads().
+_payloads_precached = False
+
+
+def _precache_payload_files() -> None:
+    """Register every payload .lua file in pydcs's cache.
+
+    pydcs's scan_payload_dir() only caches files containing a ["unitType"] header.
+    load_payloads() then iterates ALL .lua files and does a direct dict key access
+    on the cache, raising KeyError for any uncached file (e.g. a malformed mod
+    payload). Pre-caching every file prevents that crash for every aircraft type.
+    """
+    global _payloads_precached
+    if _payloads_precached:
+        return
+    from dcs.payloads import PayloadDirectories
+
+    # Ensure pydcs has scanned the directories first.
+    FlyingType.scan_payload_dir()
+
+    for payload_dir in PayloadDirectories.payload_dirs():
+        if not payload_dir.exists():
+            continue
+        for payload_path in payload_dir.glob("*.lua"):
+            if payload_path not in FlyingType._payload_cache:
+                FlyingType._payload_cache[payload_path] = ""
+
+    _payloads_precached = True
+
 
 class Loadout:
     def __init__(
@@ -219,13 +250,17 @@ class Loadout:
     @classmethod
     def default_for_task_and_aircraft(
         cls, task: FlightType, dcs_unit_type: Type[FlyingType]
-    ) -> Loadout:
+    ) -> Loadout | None:
+        # Ensure all payload files are cached so malformed mod files don't cause
+        # KeyError in pydcs's load_payloads().
+        _precache_payload_files()
+
+        # Load payloads for this aircraft type before looking up any loadout.
+        dcs_unit_type.load_payloads()
+
         # Iterate through each possible payload type for a given aircraft.
         # Some aircraft have custom loadouts that in aren't the standard set.
         for name in cls.default_loadout_names_for(task):
-            # This operation is cached, but must be called before load_by_name will
-            # work.
-            dcs_unit_type.load_payloads()
             payload = dcs_unit_type.loadout_by_name(name)
             if payload is not None:
                 try:

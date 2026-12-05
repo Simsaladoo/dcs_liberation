@@ -23,6 +23,11 @@ class FlightMembers(IFlightRoster):
     def from_roster(flight: Flight, roster: FlightRoster) -> FlightMembers:
         members = FlightMembers(flight)
         loadout = Loadout.default_for(flight)
+        if loadout is None:
+            raise RuntimeError(
+                f"No loadout available for {flight.unit_type}; "
+                "its payload files may be missing or malformed."
+            )
         members.members = [FlightMember(p, loadout) for p in roster.pilots]
         return members
 
@@ -57,6 +62,11 @@ class FlightMembers(IFlightRoster):
             loadout = self.members[0].loadout.clone()
         else:
             loadout = Loadout.default_for(self.flight)
+            if loadout is None:
+                raise RuntimeError(
+                    f"No loadout available for {self.flight.unit_type}; "
+                    "its payload files may be missing or malformed."
+                )
         for _ in range(new_size - self.max_size):
             member = FlightMember(self.flight.squadron.claim_available_pilot(), loadout)
             member.use_custom_loadout = loadout.is_custom

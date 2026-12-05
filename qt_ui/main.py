@@ -78,6 +78,8 @@ def run_ui(create_game_params: CreateGameParams | None, ui_flags: UiFlags) -> No
 
     app = QApplication(sys.argv)
 
+    first_start = liberation_install.init()
+
     # init the theme and load the stylesheet based on the theme index
     liberation_theme.init()
     with open(
@@ -87,7 +89,6 @@ def run_ui(create_game_params: CreateGameParams | None, ui_flags: UiFlags) -> No
         logging.info("Loading stylesheet: %s", liberation_theme.get_theme_css_file())
         app.setStyleSheet(stylesheet.read())
 
-    first_start = liberation_install.init()
     if first_start:
         window = QLiberationFirstStartWindow()
         window.exec_()

@@ -44,6 +44,7 @@ class QIntelBox(QGroupBox):
         self.details = QPushButton()
         self.details.setMinimumHeight(50)
         self.details.setMinimumWidth(210)
+        self.details.setToolTip("Open intel details window")
         self.details.setLayout(summary)
         columns.addWidget(self.details)
         self.details.clicked.connect(self.open_details_window)

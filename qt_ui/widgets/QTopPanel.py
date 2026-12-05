@@ -55,6 +55,7 @@ class QTopPanel(QFrame):
         self.passTurnButton = QPushButton(pass_turn_text)
         self.passTurnButton.setIcon(CONST.ICONS["PassTurn"])
         self.passTurnButton.setProperty("style", "btn-primary")
+        self.passTurnButton.setToolTip("End the current turn and advance the campaign")
         self.passTurnButton.clicked.connect(self.passTurn)
         if not self.game:
             self.passTurnButton.setEnabled(False)
@@ -62,6 +63,7 @@ class QTopPanel(QFrame):
         self.proceedButton = QPushButton("Take off")
         self.proceedButton.setIcon(CONST.ICONS["Proceed"])
         self.proceedButton.setProperty("style", "start-button")
+        self.proceedButton.setToolTip("Launch the planned mission")
         self.proceedButton.clicked.connect(self.launch_mission)
         if not self.game or self.game.turn == 0:
             self.proceedButton.setEnabled(False)

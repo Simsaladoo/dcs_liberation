@@ -101,10 +101,14 @@ class QBaseMenu2(QDialog):
         ):
             self.cheat_runway_state = QPushButton()
             self.update_cheat_runway_state_text()
+            self.cheat_runway_state.setToolTip(
+                "Cheat: Repair or destroy the runway at this base"
+            )
             self.cheat_runway_state.clicked.connect(self.on_cheat_runway_state)
             runway_buttons_layout.addWidget(self.cheat_runway_state)
 
         self.repair_button = QPushButton()
+        self.repair_button.setToolTip("Repair the runway at this base")
         self.repair_button.clicked.connect(self.begin_runway_repair)
         self.update_repair_button()
         runway_buttons_layout.addWidget(self.repair_button)
@@ -122,6 +126,7 @@ class QBaseMenu2(QDialog):
 
         if FlightType.OCA_RUNWAY in self.cp.mission_types(for_player=True):
             runway_attack_button = QPushButton("Attack airfield")
+            runway_attack_button.setToolTip("Launch an attack on this airfield")
             bottom_row.addWidget(runway_attack_button)
 
             runway_attack_button.setProperty("style", "btn-danger")
@@ -129,12 +134,14 @@ class QBaseMenu2(QDialog):
 
         if self.cp.captured and self.has_transfer_destinations:
             transfer_button = QPushButton("Transfer Units")
+            transfer_button.setToolTip("Transfer units to another base")
             transfer_button.setProperty("style", "btn-success")
             bottom_row.addWidget(transfer_button)
             transfer_button.clicked.connect(self.open_transfer_dialog)
 
         if self.cheat_capturable:
             capture_button = QPushButton("CHEAT: Capture")
+            capture_button.setToolTip("Cheat: Capture this base")
             capture_button.setProperty("style", "btn-danger")
             bottom_row.addWidget(capture_button)
             capture_button.clicked.connect(self.cheat_capture)

@@ -185,6 +185,7 @@ class UnitTransactionFrame(QFrame, Generic[TransactionItemType]):
         unitInfo.setProperty("style", "btn-info")
         unitInfo.setMinimumSize(16, 16)
         unitInfo.setMaximumSize(16, 16)
+        unitInfo.setToolTip("Show unit information")
         unitInfo.clicked.connect(lambda: self.info(item))
         unitInfo.setSizePolicy(QSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed))
 

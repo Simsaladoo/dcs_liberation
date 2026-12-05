@@ -20,6 +20,7 @@ class QBudgetBox(QGroupBox):
         self.finances.setDisabled(True)
         self.finances.setProperty("style", "btn-primary")
         self.finances.setIcon(CONST.ICONS["Money"])
+        self.finances.setToolTip("Open finances menu")
         self.finances.clicked.connect(self.openFinances)
 
         self.layout = QHBoxLayout()

@@ -172,6 +172,12 @@ def test_save_after_loading_foreign_save(
 
     good_save_path = tmp_path / "foo.liberation.zip"
     bad_save_path.rename(good_save_path)
+    # Clean up the backup subfolder created alongside the save.
+    backup_dir = bad_directory / "foo_backups"
+    if backup_dir.exists():
+        for backup in backup_dir.iterdir():
+            backup.unlink()
+        backup_dir.rmdir()
     bad_directory.rmdir()
 
     game = SaveManager.load_player_save(good_save_path)

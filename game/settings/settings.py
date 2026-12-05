@@ -55,6 +55,15 @@ PERFORMANCE_SECTION = "Performance"
 @dataclass
 class Settings:
     version: Optional[str] = None
+    theme_index: int = bounded_int_option(
+        "Theme index",
+        page=GENERAL_SECTION,
+        section=GAMEPLAY_SECTION,
+        default=1,
+        min=0,
+        max=3,
+        remember_player_choice=True,
+    )
 
     # Difficulty settings
     # AI Difficulty

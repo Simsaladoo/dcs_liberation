@@ -32,13 +32,13 @@ export default function LiberationMap() {
       <ScaleControl />
       <LeafletRuler />
       <LayersControl collapsed={false}>
-        <LayersControl.BaseLayer name="Imagery Clarity" checked>
+        <LayersControl.BaseLayer name="Imagery Clarity">
           <BasemapLayer name="ImageryClarity" />
         </LayersControl.BaseLayer>
         <LayersControl.BaseLayer name="Imagery Firefly">
           <BasemapLayer name="ImageryFirefly" />
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Topographic">
+        <LayersControl.BaseLayer name="Topographic" checked>
           <BasemapLayer name="Topographic" />
         </LayersControl.BaseLayer>
         <LayersControl.Overlay name="Control points" checked>

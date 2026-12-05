@@ -1,6 +1,7 @@
 import logging
 import traceback
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -8,9 +9,15 @@ from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QApplication,
+    QDialog,
     QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
     QMainWindow,
     QMessageBox,
+    QPushButton,
     QSplitter,
     QVBoxLayout,
     QWidget,
@@ -173,34 +180,41 @@ class QLiberationWindow(QMainWindow):
     def initActions(self):
         self.newGameAction = QAction("&New Game", self)
         self.newGameAction.setIcon(QIcon(CONST.ICONS["New"]))
+        self.newGameAction.setToolTip("Start a new campaign")
         self.newGameAction.triggered.connect(self.newGame)
         self.newGameAction.setShortcut("CTRL+N")
 
         self.openAction = QAction("&Open", self)
         self.openAction.setIcon(QIcon(CONST.ICONS["Open"]))
+        self.openAction.setToolTip("Open a saved campaign")
         self.openAction.triggered.connect(self.openFile)
         self.openAction.setShortcut("CTRL+O")
 
         self.saveGameAction = QAction("&Save", self)
         self.saveGameAction.setIcon(QIcon(CONST.ICONS["Save"]))
+        self.saveGameAction.setToolTip("Save the current campaign")
         self.saveGameAction.triggered.connect(self.saveGame)
         self.saveGameAction.setShortcut("CTRL+S")
 
         self.saveAsAction = QAction("Save &As", self)
         self.saveAsAction.setIcon(QIcon(CONST.ICONS["Save"]))
+        self.saveAsAction.setToolTip("Save the current campaign with a new name")
         self.saveAsAction.triggered.connect(self.saveGameAs)
         self.saveAsAction.setShortcut("CTRL+A")
 
         self.showAboutDialogAction = QAction("&About DCS Liberation", self)
         self.showAboutDialogAction.setIcon(QIcon.fromTheme("help-about"))
+        self.showAboutDialogAction.setToolTip("Show information about DCS Liberation")
         self.showAboutDialogAction.triggered.connect(self.showAboutDialog)
 
         self.showLiberationPrefDialogAction = QAction("&Preferences", self)
-        self.showLiberationPrefDialogAction.setIcon(QIcon.fromTheme("help-about"))
+        self.showLiberationPrefDialogAction.setIcon(CONST.ICONS["PluginsOptions"])
+        self.showLiberationPrefDialogAction.setToolTip("Open preferences")
         self.showLiberationPrefDialogAction.triggered.connect(self.showLiberationDialog)
 
         self.openDiscordAction = QAction("&Discord Server", self)
         self.openDiscordAction.setIcon(CONST.ICONS["Discord"])
+        self.openDiscordAction.setToolTip("Join the DCS Liberation Discord server")
         self.openDiscordAction.triggered.connect(
             lambda: webbrowser.open_new_tab(
                 "https://" + "discord.gg" + "/" + "bKrt" + "rkJ"
@@ -209,44 +223,47 @@ class QLiberationWindow(QMainWindow):
 
         self.openGithubAction = QAction("&Github Repo", self)
         self.openGithubAction.setIcon(CONST.ICONS["Github"])
+        self.openGithubAction.setToolTip("Open the DCS Liberation GitHub repository")
         self.openGithubAction.triggered.connect(
             lambda: webbrowser.open_new_tab(
-                "https://github.com/dcs-liberation/dcs_liberation"
+                "https://github.com/Simsaladoo/dcs_liberation"
             )
-        )
-
-        self.ukraineAction = QAction("&Ukraine", self)
-        self.ukraineAction.setIcon(CONST.ICONS["Ukraine"])
-        self.ukraineAction.triggered.connect(
-            lambda: webbrowser.open_new_tab("https://shdwp.github.io/ukraine/")
         )
 
         self.bug_report_action = QAction("Report an &issue", self)
         self.bug_report_action.setIcon(CONST.ICONS["Bug"])
+        self.bug_report_action.setToolTip("Report a bug or issue")
         self.bug_report_action.triggered.connect(self.show_bug_report_dialog)
 
         self.openLogsAction = QAction("Show &logs", self)
+        self.openLogsAction.setToolTip("Show the application log files")
         self.openLogsAction.triggered.connect(self.showLogsDialog)
 
         self.openSettingsAction = QAction("Settings", self)
         self.openSettingsAction.setIcon(CONST.ICONS["Settings"])
+        self.openSettingsAction.setToolTip("Open game settings")
         self.openSettingsAction.triggered.connect(self.showSettingsDialog)
 
         self.openStatsAction = QAction("Stats", self)
         self.openStatsAction.setIcon(CONST.ICONS["Statistics"])
+        self.openStatsAction.setToolTip("Show campaign statistics")
         self.openStatsAction.triggered.connect(self.showStatsDialog)
 
         self.openNotesAction = QAction("Notes", self)
         self.openNotesAction.setIcon(CONST.ICONS["Notes"])
+        self.openNotesAction.setToolTip("Show campaign notes")
         self.openNotesAction.triggered.connect(self.showNotesDialog)
 
         self.openAirWingAction = QAction("Air Wing", self)
+        self.openAirWingAction.setToolTip("Manage squadrons and aircraft")
         self.openAirWingAction.triggered.connect(self.showAirWingDialog)
 
         self.openTransfersAction = QAction("Transfers", self)
+        self.openTransfersAction.setToolTip("Manage pending unit transfers")
         self.openTransfersAction.triggered.connect(self.showTransfersDialog)
 
         self.importTemplatesAction = QAction("Import Layouts", self)
+        self.importTemplatesAction.setToolTip("Import layout templates")
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
         self.enable_game_actions(False)
@@ -272,7 +289,8 @@ class QLiberationWindow(QMainWindow):
         self.links_bar.addAction(self.openDiscordAction)
         self.links_bar.addAction(self.openGithubAction)
         self.links_bar.addAction(self.bug_report_action)
-        self.links_bar.addAction(self.ukraineAction)
+        self.links_bar.addSeparator()
+        self.links_bar.addAction(self.showLiberationPrefDialogAction)
 
         self.actions_bar = self.addToolBar("Actions")
         self.actions_bar.addAction(self.openSettingsAction)
@@ -291,6 +309,8 @@ class QLiberationWindow(QMainWindow):
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
         file_menu.addSeparator()
+        file_menu.addAction("Load &Backup...", self.show_backup_loader_dialog)
+        file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
         file_menu.addSeparator()
         file_menu.addAction("E&xit", self.close)
@@ -301,7 +321,6 @@ class QLiberationWindow(QMainWindow):
         help_menu = self.menu.addMenu("&Help")
         help_menu.addAction(self.openDiscordAction)
         help_menu.addAction(self.openGithubAction)
-        help_menu.addAction(self.ukraineAction)
         help_menu.addAction(
             "&Releases",
             lambda: webbrowser.open_new_tab(
@@ -513,7 +532,7 @@ class QLiberationWindow(QMainWindow):
             "<h3>DCS Liberation "
             + VERSION
             + "</h3>"
-            + "<b>Source code :</b> https://github.com/dcs-liberation/dcs_liberation"
+            + "<b>Source code :</b> https://github.com/Simsaladoo/dcs_liberation"
             + "<h4>Authors</h4>"
             + "<p>DCS Liberation was originally developed by <b>shdwp</b>, DCS Liberation 2.0 is a partial rewrite based on this work by <b>Khopa</b>."
             "<h4>Contributors</h4>"
@@ -541,6 +560,81 @@ class QLiberationWindow(QMainWindow):
     def showLiberationDialog(self):
         self.subwindow = QLiberationPreferencesWindow()
         self.subwindow.show()
+
+    def load_backup(self, backup_path: Path) -> None:
+        """Restore the game from a numbered save backup.
+
+        The campaign keeps using the main autosave zip going forward; the backup is only
+        used as the restore point. Future autosaves write back to the main save file so
+        we don't overwrite the backup we just restored from.
+        """
+        game = SaveManager.load_player_save(backup_path)
+        game.save_manager.player_save_location = None
+        self.onGameGenerated(game)
+        self.updateWindowTitle(backup_path)
+        self.statusBar().showMessage(f"Restored save backup: {backup_path.name}")
+        logging.info("Restored game from backup %s", backup_path)
+
+    def show_backup_loader_dialog(self) -> None:
+        """Open a dialog listing numbered save backups for the user to restore."""
+        if self.game is None:
+            QMessageBox.warning(
+                self,
+                "No campaign loaded",
+                "Start or load a campaign before restoring a backup.",
+            )
+            return
+
+        backups = self.game.save_manager.get_available_backups()
+        if not backups:
+            QMessageBox.information(
+                self,
+                "No backups",
+                "No numbered save backups have been created yet. Backups are made "
+                "automatically after each autosave.",
+            )
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Load Save Backup")
+        dialog.setMinimumSize(460, 300)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(
+            QLabel(
+                "Select a backup to restore (newest first). The current campaign "
+                "continues using the main save file after restoring."
+            )
+        )
+
+        list_widget = QListWidget()
+        for backup in backups:
+            stat = backup.stat()
+            mtime = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+            item = QListWidgetItem(f"{backup.name}  ({mtime})")
+            item.setData(Qt.ItemDataRole.UserRole, str(backup))
+            list_widget.addItem(item)
+        list_widget.setCurrentRow(0)
+        layout.addWidget(list_widget)
+
+        btn_layout = QHBoxLayout()
+        load_btn = QPushButton("Load Backup")
+        cancel_btn = QPushButton("Cancel")
+        btn_layout.addStretch()
+        btn_layout.addWidget(load_btn)
+        btn_layout.addWidget(cancel_btn)
+        layout.addLayout(btn_layout)
+
+        def do_load() -> None:
+            item = list_widget.currentItem()
+            if not item:
+                return
+            self.load_backup(Path(item.data(Qt.ItemDataRole.UserRole)))
+            dialog.accept()
+
+        load_btn.clicked.connect(do_load)
+        cancel_btn.clicked.connect(dialog.reject)
+        dialog.exec()
 
     def showSettingsDialog(self) -> None:
         self.dialog = QSettingsWindow(self.game)
