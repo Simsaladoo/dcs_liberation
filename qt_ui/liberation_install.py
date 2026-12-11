@@ -166,6 +166,33 @@ def save_saved_game_dir_to_config(path: str) -> None:
         json.dump(data, f, indent=2)
 
 
+def load_font_scale_from_config() -> float:
+    """Read the UI font scale from the repo-base config.json."""
+    if not CONFIG_PATH.exists():
+        return 1.0
+    try:
+        with CONFIG_PATH.open() as f:
+            data = json.load(f)
+        return float(data.get("font_scale", 1.0))
+    except (ValueError, KeyError, OSError):
+        return 1.0
+
+
+def save_font_scale_to_config(scale: float) -> None:
+    """Persist the UI font scale to the repo-base config.json."""
+    data = {}
+    if CONFIG_PATH.exists():
+        try:
+            with CONFIG_PATH.open() as f:
+                data = json.load(f)
+        except ValueError:
+            data = {}
+    data["font_scale"] = scale
+    CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
+    with CONFIG_PATH.open("w") as f:
+        json.dump(data, f, indent=2)
+
+
 def get_saved_game_dir():
     global __dcs_saved_game_directory
     config_dir = load_saved_game_dir_from_config()

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QSettings, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QGuiApplication, QIcon
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QFont, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -22,6 +22,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+import re
 
 import qt_ui.uiconstants as CONST
 from game import Game, VERSION
@@ -76,6 +78,9 @@ class QLiberationWindow(QMainWindow):
         self.sim_controller.sim_update.connect(EventStream.put_nowait)
         self.game_model = GameModel(game, self.sim_controller)
         GameContext.set_model(self.game_model)
+
+        # UI font scale (Ctrl +/- to adjust), persisted in repo-base config.json
+        self.font_scale = liberation_install.load_font_scale_from_config()
         self.new_package_signal.connect(
             lambda target: Dialog.open_new_package_dialog(target, self)
         )
@@ -105,6 +110,9 @@ class QLiberationWindow(QMainWindow):
         self.initToolbar()
         self.initMenuBar()
         self.connectSignals()
+
+        # Apply persisted font scale on top of the theme stylesheet
+        self._apply_font_scale()
 
         # Default to a sensible windowed size on first launch if we don't have any
         # persistent configuration. Overridden by the saved configuration if it exists.
@@ -266,6 +274,21 @@ class QLiberationWindow(QMainWindow):
         self.importTemplatesAction.setToolTip("Import layout templates")
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
+        self.zoomInAction = QAction("Zoom &In", self)
+        self.zoomInAction.setToolTip("Increase UI font size (Ctrl++)")
+        self.zoomInAction.setShortcut("CTRL++")
+        self.zoomInAction.triggered.connect(lambda: self._adjust_font_scale(+0.1))
+
+        self.zoomOutAction = QAction("Zoom &Out", self)
+        self.zoomOutAction.setToolTip("Decrease UI font size (Ctrl+-)")
+        self.zoomOutAction.setShortcut("CTRL+-")
+        self.zoomOutAction.triggered.connect(lambda: self._adjust_font_scale(-0.1))
+
+        self.zoomResetAction = QAction("&Reset Zoom", self)
+        self.zoomResetAction.setToolTip("Reset UI font size to default (Ctrl+0)")
+        self.zoomResetAction.setShortcut("CTRL+0")
+        self.zoomResetAction.triggered.connect(self._reset_font_scale)
+
         self.enable_game_actions(False)
 
     def enable_game_actions(self, enabled: bool):
@@ -278,6 +301,50 @@ class QLiberationWindow(QMainWindow):
         self.saveGameAction.setVisible(enabled)
         self.saveAsAction.setEnabled(enabled)
         self.saveAsAction.setVisible(enabled)
+
+    def _apply_font_scale(self) -> None:
+        """Re-apply the current theme stylesheet with font sizes scaled by self.font_scale."""
+        app = QApplication.instance()
+        if app is None:
+            return
+        from qt_ui.liberation_theme import get_theme_css_file
+
+        css_path = "./resources/stylesheets/" + get_theme_css_file()
+        try:
+            with open(css_path, encoding="utf-8") as stylesheet:
+                css = stylesheet.read()
+        except OSError:
+            logging.exception("Unable to read stylesheet %s", css_path)
+            return
+
+        # Scale every `font-size: Npx;` declaration in the theme CSS.
+        def _scale(match: re.Match) -> str:
+            size = int(match.group(1))
+            new_size = max(6, round(size * self.font_scale))
+            return f"font-size: {new_size}px;"
+
+        scaled_css = re.sub(r"font-size:\s*(\d+)px\s*;", _scale, css)
+        app.setStyleSheet(scaled_css)
+
+        # Also scale the application font as a fallback for widgets not covered by QSS.
+        base_font = app.font()
+        base_font.setPointSize(max(6, round(base_font.pointSize() * self.font_scale)))
+        app.setFont(base_font)
+
+    def _adjust_font_scale(self, delta: float) -> None:
+        """Adjust the font scale by delta and persist it."""
+        new_scale = max(0.5, min(2.0, round(self.font_scale + delta, 1)))
+        if new_scale == self.font_scale:
+            return
+        self.font_scale = new_scale
+        self._apply_font_scale()
+        liberation_install.save_font_scale_to_config(self.font_scale)
+
+    def _reset_font_scale(self) -> None:
+        """Reset the font scale to default and persist it."""
+        self.font_scale = 1.0
+        self._apply_font_scale()
+        liberation_install.save_font_scale_to_config(self.font_scale)
 
     def initToolbar(self):
         self.tool_bar = self.addToolBar("File")
@@ -317,6 +384,11 @@ class QLiberationWindow(QMainWindow):
 
         tools_menu = self.menu.addMenu("&Developer tools")
         tools_menu.addAction(self.importTemplatesAction)
+
+        view_menu = self.menu.addMenu("&View")
+        view_menu.addAction(self.zoomInAction)
+        view_menu.addAction(self.zoomOutAction)
+        view_menu.addAction(self.zoomResetAction)
 
         help_menu = self.menu.addMenu("&Help")
         help_menu.addAction(self.openDiscordAction)
