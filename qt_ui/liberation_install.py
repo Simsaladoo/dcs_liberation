@@ -70,7 +70,35 @@ def init():
 
         is_first_start = True
     persistence.set_dcs_save_game_directory(Path(__dcs_saved_game_directory))
+    _seed_config_json()
     return is_first_start
+
+
+def _seed_config_json() -> None:
+    """Seed the repo-base config.json with resolved DCS paths for any keys that
+    are still empty, so config.json is populated and portable after first run.
+    Only empty keys are filled in, so a user's manual config.json edits are kept."""
+    if not __dcs_installation_directory and not __dcs_saved_game_directory:
+        # Nothing resolved yet; nothing to seed.
+        return
+    data = {}
+    if CONFIG_PATH.exists():
+        try:
+            with CONFIG_PATH.open() as f:
+                data = json.load(f)
+        except ValueError:
+            data = {}
+    changed = False
+    if not data.get("dcs_install_dir") and __dcs_installation_directory:
+        data["dcs_install_dir"] = __dcs_installation_directory
+        changed = True
+    if not data.get("saved_game_dir") and __dcs_saved_game_directory:
+        data["saved_game_dir"] = __dcs_saved_game_directory
+        changed = True
+    if changed:
+        CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
+        with CONFIG_PATH.open("w") as f:
+            json.dump(data, f, indent=2)
 
 
 def setup(saved_game_dir, install_dir):
