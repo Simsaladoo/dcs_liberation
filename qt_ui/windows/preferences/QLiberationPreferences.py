@@ -14,6 +14,10 @@ from PySide6.QtWidgets import (
 )
 
 from qt_ui import liberation_install, liberation_theme
+from qt_ui.liberation_install import (
+    load_dcs_install_dir_from_config,
+    save_dcs_install_dir_to_config,
+)
 from qt_ui.liberation_theme import (
     THEMES,
     apply_theme,
@@ -29,7 +33,7 @@ class QLiberationPreferences(QFrame):
         self.dcs_install_dir = ""
         self.install_dir_ignore_warning = False
 
-        self.dcs_install_dir = liberation_install.get_dcs_install_directory()
+        self.dcs_install_dir = load_dcs_install_dir_from_config() or liberation_install.get_dcs_install_directory()
         self.saved_game_dir = liberation_install.get_saved_game_dir()
 
         self.edit_dcs_install_dir = QLineEdit(self.dcs_install_dir)
@@ -55,25 +59,25 @@ class QLiberationPreferences(QFrame):
     def initUi(self):
         main_layout = QVBoxLayout()
         layout = QGridLayout()
-        layout.addWidget(
-            QLabel("<strong>DCS saved game directory:</strong>"),
-            0,
-            0,
-            alignment=Qt.AlignLeft,
-        )
-        layout.addWidget(self.edit_saved_game_dir, 1, 0, alignment=Qt.AlignRight)
-        layout.addWidget(self.browse_saved_game, 1, 1, alignment=Qt.AlignRight)
+        layout.addWidget(QLabel("<strong>Theme</strong>"), 0, 0)
+        layout.addWidget(self.themeSelect, 0, 1, alignment=Qt.AlignRight)
+        self.themeSelect.setCurrentIndex(get_theme_index())
         layout.addWidget(
             QLabel("<strong>DCS installation directory:</strong>"),
-            2,
+            1,
             0,
             alignment=Qt.AlignLeft,
         )
-        layout.addWidget(self.edit_dcs_install_dir, 3, 0, alignment=Qt.AlignRight)
-        layout.addWidget(self.browse_install_dir, 3, 1, alignment=Qt.AlignRight)
-        layout.addWidget(QLabel("<strong>Theme</strong>"), 4, 0)
-        layout.addWidget(self.themeSelect, 4, 1, alignment=Qt.AlignRight)
-        self.themeSelect.setCurrentIndex(get_theme_index())
+        layout.addWidget(self.edit_dcs_install_dir, 2, 0, alignment=Qt.AlignRight)
+        layout.addWidget(self.browse_install_dir, 2, 1, alignment=Qt.AlignRight)
+        layout.addWidget(
+            QLabel("<strong>DCS saved game directory:</strong>"),
+            3,
+            0,
+            alignment=Qt.AlignLeft,
+        )
+        layout.addWidget(self.edit_saved_game_dir, 4, 0, alignment=Qt.AlignRight)
+        layout.addWidget(self.browse_saved_game, 4, 1, alignment=Qt.AlignRight)
 
         main_layout.addLayout(layout)
         main_layout.addStretch()
@@ -157,6 +161,7 @@ class QLiberationPreferences(QFrame):
 
         liberation_install.setup(self.saved_game_dir, self.dcs_install_dir)
         liberation_install.save_config()
+        save_dcs_install_dir_to_config(self.dcs_install_dir)
         liberation_theme.save_theme_config()
         apply_theme()
         return True

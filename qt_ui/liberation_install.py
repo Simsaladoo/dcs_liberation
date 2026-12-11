@@ -17,6 +17,12 @@ USER_PATH = Path(os.environ["LOCALAPPDATA"]) / "DCSLiberation"
 
 PREFERENCES_PATH = USER_PATH / "liberation_preferences.json"
 
+# Repo-base config file: portable configuration that travels with the
+# Liberation installation to new hardware. Stores the DCS installation
+# directory so Liberation can auto-patch MissionScripting.lua on startup.
+REPO_BASE = Path(__file__).resolve().parent.parent
+CONFIG_PATH = REPO_BASE / "config.json"
+
 
 def init():
     global __dcs_saved_game_directory
@@ -73,6 +79,8 @@ def setup(saved_game_dir, install_dir):
     __dcs_saved_game_directory = saved_game_dir
     __dcs_installation_directory = install_dir
     persistence.set_dcs_save_game_directory(Path(__dcs_saved_game_directory))
+    save_dcs_install_dir_to_config(install_dir)
+    save_saved_game_dir_to_config(saved_game_dir)
 
 
 def setup_last_save_file(last_save_file: str) -> None:
@@ -98,11 +106,71 @@ def save_config():
 
 def get_dcs_install_directory():
     global __dcs_installation_directory
+    config_dir = load_dcs_install_dir_from_config()
+    if config_dir:
+        return config_dir
     return __dcs_installation_directory
+
+
+def load_dcs_install_dir_from_config() -> str:
+    """Read the DCS installation directory from the repo-base config.json."""
+    if not CONFIG_PATH.exists():
+        return ""
+    try:
+        with CONFIG_PATH.open() as f:
+            data = json.load(f)
+        return data.get("dcs_install_dir", "")
+    except (ValueError, KeyError, OSError):
+        return ""
+
+
+def save_dcs_install_dir_to_config(path: str) -> None:
+    """Persist the DCS installation directory to the repo-base config.json."""
+    data = {}
+    if CONFIG_PATH.exists():
+        try:
+            with CONFIG_PATH.open() as f:
+                data = json.load(f)
+        except ValueError:
+            data = {}
+    data["dcs_install_dir"] = path
+    CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
+    with CONFIG_PATH.open("w") as f:
+        json.dump(data, f, indent=2)
+
+
+def load_saved_game_dir_from_config() -> str:
+    """Read the DCS saved games directory from the repo-base config.json."""
+    if not CONFIG_PATH.exists():
+        return ""
+    try:
+        with CONFIG_PATH.open() as f:
+            data = json.load(f)
+        return data.get("saved_game_dir", "")
+    except (ValueError, KeyError, OSError):
+        return ""
+
+
+def save_saved_game_dir_to_config(path: str) -> None:
+    """Persist the DCS saved games directory to the repo-base config.json."""
+    data = {}
+    if CONFIG_PATH.exists():
+        try:
+            with CONFIG_PATH.open() as f:
+                data = json.load(f)
+        except ValueError:
+            data = {}
+    data["saved_game_dir"] = path
+    CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
+    with CONFIG_PATH.open("w") as f:
+        json.dump(data, f, indent=2)
 
 
 def get_saved_game_dir():
     global __dcs_saved_game_directory
+    config_dir = load_saved_game_dir_from_config()
+    if config_dir:
+        return config_dir
     return __dcs_saved_game_directory
 
 
