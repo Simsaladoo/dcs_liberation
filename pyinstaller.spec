@@ -12,6 +12,7 @@ analysis = Analysis(
         ('resources/caucasus.p', 'dcs/terrain/'),
         ('resources/nevada.p', 'dcs/terrain/'),
         ('client/build', 'client/build'),
+        ('config.json', '.'),
     ],
     hookspath=[],
     runtime_hooks=[],
