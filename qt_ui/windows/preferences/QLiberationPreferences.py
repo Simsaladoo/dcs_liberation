@@ -17,6 +17,7 @@ from qt_ui import liberation_install, liberation_theme
 from qt_ui.liberation_install import (
     load_dcs_install_dir_from_config,
     save_dcs_install_dir_to_config,
+    save_saved_game_dir_to_config,
 )
 from qt_ui.liberation_theme import (
     THEMES,
@@ -106,6 +107,11 @@ class QLiberationPreferences(QFrame):
         self.dcs_install_dir = self.edit_dcs_install_dir.text()
         set_theme_index(self.themeSelect.currentIndex())
 
+        # Persist to the portable repo-base config.json first, so hitting Apply
+        # always updates config.json even if validation warns below.
+        save_dcs_install_dir_to_config(self.dcs_install_dir)
+        save_saved_game_dir_to_config(self.saved_game_dir)
+
         if not os.path.isdir(self.saved_game_dir):
             error_dialog = QMessageBox.critical(
                 self,
@@ -161,7 +167,6 @@ class QLiberationPreferences(QFrame):
 
         liberation_install.setup(self.saved_game_dir, self.dcs_install_dir)
         liberation_install.save_config()
-        save_dcs_install_dir_to_config(self.dcs_install_dir)
         liberation_theme.save_theme_config()
         apply_theme()
         return True
