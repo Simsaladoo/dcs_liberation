@@ -1,13 +1,17 @@
 *.pyc
 __pycache__
-build/**
+# build/**
 # Sphinx
 docs/_build
 resources/payloads/*.lua
+
+# venv too big for github
 venv
 .DS_Store
 .vscode/settings.json
-dist/**
+
+# PySide6 must be ignored
+dist/** 
 /.coverage
 /coverage.xml
 # User-specific stuff
