@@ -70,7 +70,8 @@ if errorlevel 1 (
 REM Ensure config.json is present next to the built exe (read at runtime
 REM by liberation_install.py to locate DCS install / saved games dirs).
 if exist "%REPO_ROOT%config.json" (
-    copy /y "%REPO_ROOT%config.json" "%REPO_ROOT%build\dcs_liberation\config.json" >nul
+    if not exist "%REPO_ROOT%dist\dcs_liberation" mkdir "%REPO_ROOT%dist\dcs_liberation"
+    copy /y "%REPO_ROOT%config.json" "%REPO_ROOT%dist\dcs_liberation\config.json" >nul
 )
 
 REM -----------------------------------------------------------------------
@@ -78,7 +79,7 @@ REM Step 3: Build the Inno Setup installer
 REM -----------------------------------------------------------------------
 echo [3/4] Building Inno Setup installer...
 cd /d "%REPO_ROOT%installer"
-call ISCC dcs_liberation.iss
+call "%REPO_ROOT%installer\ISCC.exe" dcs_liberation.iss
 if errorlevel 1 (
     echo ERROR: Inno Setup build failed.
     popd
