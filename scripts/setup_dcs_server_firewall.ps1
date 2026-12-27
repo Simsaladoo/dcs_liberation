@@ -10,8 +10,9 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\setup_dcs_server_firewall.ps1
 #===============================================================================
 param(
-    # Path to DCS.exe on the server machine. Adjust to your install location.
-    [string]$DcsExe = "Y:\SteamLibrary\steamapps\common\DCSWorld\bin\DCS.exe",
+    # Path to DCS.exe on the server machine. If omitted, common local install
+    # locations are tried automatically.
+    [string]$DcsExe = "",
 
     # Ports to open (DCS dedicated server uses 10308 and 10309).
     [int[]]$Ports = @(10308, 10309),
@@ -29,16 +30,39 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 }
 
 #-------------------------------------------------------------------------------
-# Validate DCS.exe exists
+# Validate DCS.exe exists. If no path was given, try common local install
+# locations (works whether DCS is on a local drive or a mapped network drive).
 #-------------------------------------------------------------------------------
-if (-not (Test-Path $DcsExe)) {
-    Write-Error "DCS.exe not found at: $DcsExe"
-    Write-Host "Edit the script and set -DcsExe to the correct path, e.g.:"
+$candidatePaths = @()
+if ($DcsExe) {
+    $candidatePaths += $DcsExe
+}
+else {
+    $candidatePaths += @(
+        "C:\Program Files\Eagle Dynamics\DCSWorld\bin\DCS.exe",
+        "C:\Program Files (x86)\Eagle Dynamics\DCSWorld\bin\DCS.exe",
+        "D:\DCSWorld\bin\DCS.exe",
+        "E:\DCSWorld\bin\DCS.exe",
+        "Y:\SteamLibrary\steamapps\common\DCSWorld\bin\DCS.exe",
+        "Y:\Games\DCSWorld\bin\DCS.exe"
+    )
+}
+
+$DcsExe = $null
+foreach ($candidate in $candidatePaths) {
+    if (Test-Path $candidate) {
+        $DcsExe = (Resolve-Path $candidate).Path
+        break
+    }
+}
+
+if (-not $DcsExe) {
+    Write-Error "DCS.exe not found. Specify the path with -DcsExe, e.g.:"
     Write-Host "  .\scripts\setup_dcs_server_firewall.ps1 -DcsExe 'C:\Program Files\Eagle Dynamics\DCSWorld\bin\DCS.exe'"
+    Write-Host "  .\setup_dcs_server_firewall.bat -DcsExe 'Y:\SteamLibrary\steamapps\common\DCSWorld\bin\DCS.exe'"
     exit 1
 }
 
-$DcsExe = (Resolve-Path $DcsExe).Path
 Write-Host "Using DCS.exe: $DcsExe"
 
 #-------------------------------------------------------------------------------
