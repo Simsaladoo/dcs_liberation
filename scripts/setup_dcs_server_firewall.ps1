@@ -41,6 +41,8 @@ else {
     $candidatePaths += @(
         "C:\Program Files\Eagle Dynamics\DCSWorld\bin\DCS.exe",
         "C:\Program Files (x86)\Eagle Dynamics\DCSWorld\bin\DCS.exe",
+        "C:\Program Files\Eagle Dynamics\DCS World Server\bin\DCS_server.exe",
+        "C:\Program Files (x86)\Eagle Dynamics\DCS World Server\bin\DCS_server.exe",
         "D:\DCSWorld\bin\DCS.exe",
         "E:\DCSWorld\bin\DCS.exe",
         "Y:\SteamLibrary\steamapps\common\DCSWorld\bin\DCS.exe",
