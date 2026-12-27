@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import subprocess
 from pathlib import Path
 from typing import Optional, Callable
 
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPushButton,
     QTextBrowser,
     QWidget,
@@ -23,6 +25,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from game import Game
 from game.debriefing import Debriefing
 from game.profiling import logged_duration
+from qt_ui import liberation_install
 from qt_ui.simcontroller import SimController
 from qt_ui.windows.GameUpdateSignal import GameUpdateSignal
 
@@ -111,6 +114,9 @@ class QWaitingForMissionResultWindow(QDialog):
         self.manually_submit = QPushButton("Manually Submit [Advanced users]")
         self.manually_submit.clicked.connect(self.submit_manually)
         self.actions_layout.addWidget(self.manually_submit)
+        self.launch_dcs = QPushButton("Launch DCS")
+        self.launch_dcs.clicked.connect(self.launch_dcs_game)
+        self.actions_layout.addWidget(self.launch_dcs)
         self.cancel = QPushButton("Abort mission")
         self.cancel.clicked.connect(self.reject)
         self.actions_layout.addWidget(self.cancel)
@@ -237,4 +243,39 @@ class QWaitingForMissionResultWindow(QDialog):
             self.wait_thread.stop()
             self.on_debriefing_update(
                 self.sim_controller.debrief_current_state(Path(file[0]), force_end=True)
+            )
+
+    def launch_dcs_game(self):
+        install_dir = liberation_install.get_dcs_install_directory()
+        if not install_dir:
+            QMessageBox.warning(
+                self,
+                "DCS Installation directory not set",
+                "The DCS Installation directory is not configured. "
+                "Please set it in the preferences menu (Settings > DCS installation directory).",
+                QMessageBox.Ok,
+            )
+            return
+
+        dcs_exe = Path(install_dir) / "bin" / "DCS.exe"
+        if not dcs_exe.is_file():
+            QMessageBox.warning(
+                self,
+                "DCS.exe not found",
+                f"Could not find DCS.exe at:\n{dcs_exe}\n\n"
+                "Please verify the DCS installation directory in the preferences menu.",
+                QMessageBox.Ok,
+            )
+            return
+
+        logging.info("Launching DCS: %s", dcs_exe)
+        try:
+            subprocess.Popen(str(dcs_exe), cwd=str(Path(install_dir) / "bin"))
+        except Exception:
+            logging.exception("Failed to launch DCS")
+            QMessageBox.critical(
+                self,
+                "Failed to launch DCS",
+                f"Could not launch DCS at:\n{dcs_exe}",
+                QMessageBox.Ok,
             )
