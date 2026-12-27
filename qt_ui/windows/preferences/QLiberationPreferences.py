@@ -18,6 +18,8 @@ from qt_ui.liberation_install import (
     load_dcs_install_dir_from_config,
     load_dcs_server_install_dir_from_config,
     load_dcs_server_saved_game_dir_from_config,
+    restore_original_mission_scripting,
+    replace_mission_scripting_file,
     save_dcs_install_dir_to_config,
     save_dcs_server_install_dir_to_config,
     save_dcs_server_saved_game_dir_to_config,
@@ -71,6 +73,17 @@ class QLiberationPreferences(QFrame):
         self.browse_server_install_dir = QPushButton("Browse...")
         self.browse_server_install_dir.clicked.connect(self.on_browse_server_installation_dir)
         self.browse_server_install_dir.setToolTip("Browse for the DCS dedicated server installation folder")
+        self.btn_patch_mission_scripting = QPushButton("Patch MissionScripting.lua")
+        self.btn_patch_mission_scripting.clicked.connect(self.on_patch_mission_scripting)
+        self.btn_patch_mission_scripting.setToolTip(
+            "Copy the patched MissionScripting.lua over DCS's copy so state.json can be written. "
+            "Requires Administrator rights when DCS is installed in C:\\Program Files\\."
+        )
+        self.btn_restore_mission_scripting = QPushButton("Restore Original MissionScripting.lua")
+        self.btn_restore_mission_scripting.clicked.connect(self.on_restore_mission_scripting)
+        self.btn_restore_mission_scripting.setToolTip(
+            "Restore DCS's original MissionScripting.lua from the backup."
+        )
         self.themeSelect = QComboBox()
         [self.themeSelect.addItem(y["themeName"]) for x, y in THEMES.items()]
         self.themeSelect.setToolTip("Select the application theme")
@@ -123,6 +136,12 @@ class QLiberationPreferences(QFrame):
         layout.addWidget(
             self.browse_server_install_dir, 8, 1, alignment=Qt.AlignRight
         )
+        layout.addWidget(
+            self.btn_patch_mission_scripting, 9, 0, 1, 2, alignment=Qt.AlignRight
+        )
+        layout.addWidget(
+            self.btn_restore_mission_scripting, 10, 0, 1, 2, alignment=Qt.AlignRight
+        )
 
         main_layout.addLayout(layout)
         main_layout.addStretch()
@@ -164,6 +183,40 @@ class QLiberationPreferences(QFrame):
         if install_dir:
             self.dcs_server_install_dir = install_dir
             self.edit_dcs_server_install_dir.setText(install_dir)
+
+    def on_patch_mission_scripting(self):
+        try:
+            replace_mission_scripting_file()
+            QMessageBox.information(
+                self,
+                "MissionScripting.lua patched",
+                "The patched MissionScripting.lua was copied over DCS's copy.",
+                QMessageBox.StandardButton.Ok,
+            )
+        except Exception as exc:
+            QMessageBox.critical(
+                self,
+                "Failed to patch MissionScripting.lua",
+                str(exc),
+                QMessageBox.StandardButton.Ok,
+            )
+
+    def on_restore_mission_scripting(self):
+        try:
+            restore_original_mission_scripting()
+            QMessageBox.information(
+                self,
+                "MissionScripting.lua restored",
+                "DCS's original MissionScripting.lua was restored from the backup.",
+                QMessageBox.StandardButton.Ok,
+            )
+        except Exception as exc:
+            QMessageBox.critical(
+                self,
+                "Failed to restore MissionScripting.lua",
+                str(exc),
+                QMessageBox.StandardButton.Ok,
+            )
 
     def apply(self):
         print("Applying changes")

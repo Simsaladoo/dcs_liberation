@@ -40,6 +40,9 @@ REM -----------------------------------------------------------------------
 REM Step 0: Clean previous build artifacts
 REM -----------------------------------------------------------------------
 echo [0/4] Cleaning previous build artifacts...
+REM Kill any running Liberation instance so its files aren't locked during cleanup.
+taskkill /f /im liberation_main.exe >nul 2>&1
+timeout /t 2 >nul
 if exist "%REPO_ROOT%build" rmdir /s /q "%REPO_ROOT%build"
 if exist "%REPO_ROOT%dist" rmdir /s /q "%REPO_ROOT%dist"
 

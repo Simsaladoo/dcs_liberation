@@ -189,9 +189,20 @@ resources/scripts/MissionScripting.lua
 
 With the sanitization commented out.
 
-When Liberation starts (and the DCS install/server directory is set in Preferences), it automatically copies this patched file over DCS's `Scripts\MissionScripting.lua`. On exit it restores the original.
+When Liberation starts (and the DCS install/server directory is set in Preferences), it automatically copies this patched file over DCS's `Scripts\MissionScripting.lua`. It is **no longer** restored on exit — use the Preferences buttons below to patch or restore manually when you wish.
 
 **On a dedicated server:** set `dcs_server_install_dir` in Preferences to the server install folder (e.g. `C:\Program Files\Eagle Dynamics\DCS World Server\`), run Liberation **as Administrator** (needed to write into `C:\Program Files\`), then restart the DCS dedicated server.
+
+### MissionScripting.lua patch / restore buttons
+
+In **Settings → Preferences**, two buttons let you force the patch or restore on demand:
+
+| Button | What it does |
+|--------|-------------|
+| **Patch MissionScripting.lua** | Copies `resources/scripts/MissionScripting.lua` (sanitization of `io`/`os`/`lfs` commented out) over DCS's `Scripts\MissionScripting.lua` so `state.json` can be written. Requires Administrator rights when DCS is in `C:\Program Files\`. |
+| **Restore Original MissionScripting.lua** | Restores DCS's original `MissionScripting.lua` from the backup made during the last patch. |
+
+Use **Patch** before starting the DCS dedicated server, and **Restore** when you're done and want DCS back to its stock scripting behavior.
 
 ---
 
