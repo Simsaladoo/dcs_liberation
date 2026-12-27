@@ -16,7 +16,9 @@ from PySide6.QtWidgets import (
 from qt_ui import liberation_install, liberation_theme
 from qt_ui.liberation_install import (
     load_dcs_install_dir_from_config,
+    load_dcs_server_install_dir_from_config,
     save_dcs_install_dir_to_config,
+    save_dcs_server_install_dir_to_config,
     save_saved_game_dir_to_config,
 )
 from qt_ui.liberation_theme import (
@@ -32,18 +34,23 @@ class QLiberationPreferences(QFrame):
         super(QLiberationPreferences, self).__init__()
         self.saved_game_dir = ""
         self.dcs_install_dir = ""
+        self.dcs_server_install_dir = ""
         self.install_dir_ignore_warning = False
 
         self.dcs_install_dir = load_dcs_install_dir_from_config() or liberation_install.get_dcs_install_directory()
+        self.dcs_server_install_dir = load_dcs_server_install_dir_from_config() or liberation_install.get_dcs_server_install_directory()
         self.saved_game_dir = liberation_install.get_saved_game_dir()
 
         self.edit_dcs_install_dir = QLineEdit(self.dcs_install_dir)
+        self.edit_dcs_server_install_dir = QLineEdit(self.dcs_server_install_dir)
         self.edit_saved_game_dir = QLineEdit(self.saved_game_dir)
 
         self.edit_dcs_install_dir.setMinimumWidth(300)
+        self.edit_dcs_server_install_dir.setMinimumWidth(300)
         self.edit_saved_game_dir.setMinimumWidth(300)
         self.edit_saved_game_dir.setToolTip("Path to your DCS Saved Games folder")
-        self.edit_dcs_install_dir.setToolTip("Path to your DCS installation folder")
+        self.edit_dcs_install_dir.setToolTip("Path to your DCS installation folder (client)")
+        self.edit_dcs_server_install_dir.setToolTip("Path to your DCS dedicated server installation folder (for MissionScripting.lua patching)")
 
         self.browse_saved_game = QPushButton("Browse...")
         self.browse_saved_game.clicked.connect(self.on_browse_saved_games)
@@ -51,6 +58,9 @@ class QLiberationPreferences(QFrame):
         self.browse_install_dir = QPushButton("Browse...")
         self.browse_install_dir.clicked.connect(self.on_browse_installation_dir)
         self.browse_install_dir.setToolTip("Browse for the DCS installation folder")
+        self.browse_server_install_dir = QPushButton("Browse...")
+        self.browse_server_install_dir.clicked.connect(self.on_browse_server_installation_dir)
+        self.browse_server_install_dir.setToolTip("Browse for the DCS dedicated server installation folder")
         self.themeSelect = QComboBox()
         [self.themeSelect.addItem(y["themeName"]) for x, y in THEMES.items()]
         self.themeSelect.setToolTip("Select the application theme")
@@ -79,6 +89,18 @@ class QLiberationPreferences(QFrame):
         )
         layout.addWidget(self.edit_saved_game_dir, 4, 0, alignment=Qt.AlignRight)
         layout.addWidget(self.browse_saved_game, 4, 1, alignment=Qt.AlignRight)
+        layout.addWidget(
+            QLabel("<strong>DCS server installation directory:</strong>"),
+            5,
+            0,
+            alignment=Qt.AlignLeft,
+        )
+        layout.addWidget(
+            self.edit_dcs_server_install_dir, 6, 0, alignment=Qt.AlignRight
+        )
+        layout.addWidget(
+            self.browse_server_install_dir, 6, 1, alignment=Qt.AlignRight
+        )
 
         main_layout.addLayout(layout)
         main_layout.addStretch()
@@ -101,15 +123,27 @@ class QLiberationPreferences(QFrame):
             self.dcs_install_dir = install_dir
             self.edit_dcs_install_dir.setText(install_dir)
 
+    def on_browse_server_installation_dir(self):
+        install_dir = str(
+            QFileDialog.getExistingDirectory(
+                self, "Select DCS Dedicated Server Installation Directory"
+            )
+        )
+        if install_dir:
+            self.dcs_server_install_dir = install_dir
+            self.edit_dcs_server_install_dir.setText(install_dir)
+
     def apply(self):
         print("Applying changes")
         self.saved_game_dir = self.edit_saved_game_dir.text()
         self.dcs_install_dir = self.edit_dcs_install_dir.text()
+        self.dcs_server_install_dir = self.edit_dcs_server_install_dir.text()
         set_theme_index(self.themeSelect.currentIndex())
 
         # Persist to the portable repo-base config.json first, so hitting Apply
         # always updates config.json even if validation warns below.
         save_dcs_install_dir_to_config(self.dcs_install_dir)
+        save_dcs_server_install_dir_to_config(self.dcs_server_install_dir)
         save_saved_game_dir_to_config(self.saved_game_dir)
 
         if not os.path.isdir(self.saved_game_dir):
@@ -121,6 +155,59 @@ class QLiberationPreferences(QFrame):
             )
             error_dialog.exec_()
             return False
+
+        # Validate the client install dir only if it's set (it's used to launch
+        # DCS.exe, so it needs bin/DCS.exe). The server install dir is only used
+        # to patch MissionScripting.lua and does not need DCS.exe.
+        if self.dcs_install_dir and not os.path.isdir(self.dcs_install_dir):
+            error_dialog = QMessageBox.critical(
+                self,
+                "Wrong DCS installation directory.",
+                self.dcs_install_dir
+                + " is not a valid directory.",
+                QMessageBox.StandardButton.Ok,
+            )
+            error_dialog.exec_()
+            return False
+
+        if self.dcs_install_dir and not os.path.isdir(
+            os.path.join(self.dcs_install_dir, "Scripts")
+        ) and os.path.isfile(os.path.join(self.dcs_install_dir, "bin", "DCS.exe")):
+            error_dialog = QMessageBox.critical(
+                self,
+                "Wrong DCS installation directory.",
+                self.dcs_install_dir + " is not a valid DCS installation directory",
+                QMessageBox.StandardButton.Ok,
+            )
+            error_dialog.exec_()
+            return False
+
+        # Validate the server install dir only if it's set: it must be a
+        # directory containing Scripts/MissionScripting.lua (a dedicated server
+        # install does not have bin/DCS.exe).
+        if self.dcs_server_install_dir:
+            if not os.path.isdir(self.dcs_server_install_dir):
+                error_dialog = QMessageBox.critical(
+                    self,
+                    "Wrong DCS server installation directory.",
+                    self.dcs_server_install_dir
+                    + " is not a valid directory.",
+                    QMessageBox.StandardButton.Ok,
+                )
+                error_dialog.exec_()
+                return False
+            if not os.path.isdir(
+                os.path.join(self.dcs_server_install_dir, "Scripts")
+            ):
+                error_dialog = QMessageBox.critical(
+                    self,
+                    "Wrong DCS server installation directory.",
+                    self.dcs_server_install_dir
+                    + " does not contain a Scripts folder. The server installation directory is used to patch MissionScripting.lua.",
+                    QMessageBox.StandardButton.Ok,
+                )
+                error_dialog.exec_()
+                return False
 
         if self.install_dir_ignore_warning and self.dcs_install_dir == "":
             warning_dialog = QMessageBox.warning(
@@ -137,35 +224,10 @@ class QLiberationPreferences(QFrame):
             )
             if warning_dialog == QMessageBox.No:
                 return False
-        elif not os.path.isdir(self.dcs_install_dir):
-            error_dialog = QMessageBox.critical(
-                self,
-                "Wrong DCS installation directory.",
-                self.dcs_install_dir
-                + " is not a valid directory. DCS Liberation requires the installation directory to replace the MissionScripting.lua"
-                "<br/><br/>If you ignore this Error, DCS Liberation can not work properly and needs your attention. "
-                "In this case, you need to edit the MissionScripting.lua yourself. The easiest way to do it is to replace the original file (&lt;dcs_installation_directory&gt;/Scripts/MissionScripting.lua) with the file in dcs-liberation distribution (&lt;dcs_liberation_installation&gt;/resources/scripts/MissionScripting.lua)."
-                "<br/><br/>You can find more information on how to manually change this file in the Liberation Wiki (Page: Dedicated Server Guide) on GitHub.</p>"
-                "<br/><br/><strong>This is only recommended for expert users!</strong>",
-                QMessageBox.StandardButton.Ignore,
-                QMessageBox.StandardButton.Ok,
-            )
-            if error_dialog == QMessageBox.Ignore:
-                self.install_dir_ignore_warning = True
-            return False
-        elif not os.path.isdir(
-            os.path.join(self.dcs_install_dir, "Scripts")
-        ) and os.path.isfile(os.path.join(self.dcs_install_dir, "bin", "DCS.exe")):
-            error_dialog = QMessageBox.critical(
-                self,
-                "Wrong DCS installation directory.",
-                self.dcs_install_dir + " is not a valid DCS installation directory",
-                QMessageBox.StandardButton.Ok,
-            )
-            error_dialog.exec_()
-            return False
 
-        liberation_install.setup(self.saved_game_dir, self.dcs_install_dir)
+        liberation_install.setup(
+            self.saved_game_dir, self.dcs_install_dir, self.dcs_server_install_dir
+        )
         liberation_install.save_config()
         liberation_theme.save_theme_config()
         apply_theme()
