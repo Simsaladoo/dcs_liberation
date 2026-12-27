@@ -90,7 +90,6 @@ foreach ($port in $Ports) {
             LocalPort          = $port
             Program            = $DcsExe
             Profile            = @("Domain", "Private", "Public")
-            Enabled            = $true
         }
 
         try {
