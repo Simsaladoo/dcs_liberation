@@ -74,7 +74,7 @@ foreach ($port in $Ports) {
             Write-Host "  Opened $ruleName"
         }
         catch {
-            Write-Warning "Failed to create firewall rule $ruleName: $_"
+            Write-Warning "Failed to create firewall rule ${ruleName}: $_"
             $success = $false
         }
     }
@@ -89,10 +89,10 @@ $allListening = $true
 foreach ($port in $Ports) {
     $listeners = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
     if ($listeners) {
-        Write-Host "  TCP $port: LISTENING"
+        Write-Host "  TCP ${port}: LISTENING"
     }
     else {
-        Write-Host "  TCP $port: NOT LISTENING - dedicated server may not be running"
+        Write-Host "  TCP ${port}: NOT LISTENING - dedicated server may not be running"
         $allListening = $false
     }
 }
