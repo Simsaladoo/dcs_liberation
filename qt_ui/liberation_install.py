@@ -30,6 +30,7 @@ def init():
     global __dcs_saved_game_directory
     global __dcs_installation_directory
     global __dcs_server_installation_directory
+    global __dcs_server_saved_game_directory
     global __last_save_file
     global __ignore_empty_install_directory
 
@@ -56,6 +57,7 @@ def init():
             # errors from a corrupted file.
             __dcs_saved_game_directory = ""
             __dcs_installation_directory = ""
+            __dcs_server_saved_game_directory = ""
             __last_save_file = ""
             __ignore_empty_install_directory = False
             is_first_start = True
