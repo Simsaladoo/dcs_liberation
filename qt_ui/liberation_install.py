@@ -11,6 +11,7 @@ from game import persistence
 global __dcs_saved_game_directory
 global __dcs_installation_directory
 global __dcs_server_installation_directory
+global __dcs_server_saved_game_directory
 global __last_save_file
 
 
@@ -42,6 +43,9 @@ def init():
             __dcs_server_installation_directory = pref_data.get(
                 "dcs_server_install_dir", ""
             )
+            __dcs_server_saved_game_directory = pref_data.get(
+                "saved_game_server_dir", ""
+            )
             __last_save_file = pref_data.get("last_save_file", "")
             __ignore_empty_install_directory = pref_data.get(
                 "ignore_empty_install_directory", False
@@ -58,6 +62,7 @@ def init():
     else:
         __last_save_file = ""
         __ignore_empty_install_directory = False
+        __dcs_server_saved_game_directory = ""
         try:
             __dcs_saved_game_directory = (
                 dcs.installation.get_dcs_saved_games_directory()
@@ -107,25 +112,33 @@ def _seed_config_json() -> None:
     if not data.get("dcs_server_install_dir") and __dcs_server_installation_directory:
         data["dcs_server_install_dir"] = __dcs_server_installation_directory
         changed = True
+    if not data.get("saved_game_server_dir") and __dcs_server_saved_game_directory:
+        data["saved_game_server_dir"] = __dcs_server_saved_game_directory
+        changed = True
     if changed:
         CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
         with CONFIG_PATH.open("w") as f:
             json.dump(data, f, indent=2)
 
 
-def setup(saved_game_dir, install_dir, server_install_dir=None):
+def setup(saved_game_dir, install_dir, server_install_dir=None, server_saved_game_dir=None):
     global __dcs_saved_game_directory
     global __dcs_installation_directory
     global __dcs_server_installation_directory
+    global __dcs_server_saved_game_directory
     __dcs_saved_game_directory = saved_game_dir
     __dcs_installation_directory = install_dir
     if server_install_dir is not None:
         __dcs_server_installation_directory = server_install_dir
+    if server_saved_game_dir is not None:
+        __dcs_server_saved_game_directory = server_saved_game_dir
     persistence.set_dcs_save_game_directory(Path(__dcs_saved_game_directory))
     save_dcs_install_dir_to_config(install_dir)
     save_saved_game_dir_to_config(saved_game_dir)
     if server_install_dir is not None:
         save_dcs_server_install_dir_to_config(server_install_dir)
+    if server_saved_game_dir is not None:
+        save_dcs_server_saved_game_dir_to_config(server_saved_game_dir)
 
 
 def setup_last_save_file(last_save_file: str) -> None:
@@ -140,7 +153,9 @@ def save_config():
     global __ignore_empty_install_directory
     pref_data = {
         "saved_game_dir": __dcs_saved_game_directory,
+        "saved_game_server_dir": __dcs_server_saved_game_directory,
         "dcs_install_dir": __dcs_installation_directory,
+        "dcs_server_install_dir": __dcs_server_installation_directory,
         "last_save_file": __last_save_file,
         "ignore_empty_install_directory": __ignore_empty_install_directory,
     }
@@ -276,6 +291,41 @@ def save_dcs_server_install_dir_to_config(path: str) -> None:
         except ValueError:
             data = {}
     data["dcs_server_install_dir"] = path
+    CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
+    with CONFIG_PATH.open("w") as f:
+        json.dump(data, f, indent=2)
+
+
+def get_dcs_server_saved_game_dir():
+    global __dcs_server_saved_game_directory
+    config_dir = load_dcs_server_saved_game_dir_from_config()
+    if config_dir:
+        return config_dir
+    return __dcs_server_saved_game_directory
+
+
+def load_dcs_server_saved_game_dir_from_config() -> str:
+    """Read the DCS dedicated server saved games directory from the repo-base config.json."""
+    if not CONFIG_PATH.exists():
+        return ""
+    try:
+        with CONFIG_PATH.open() as f:
+            data = json.load(f)
+        return data.get("saved_game_server_dir", "")
+    except (ValueError, KeyError, OSError):
+        return ""
+
+
+def save_dcs_server_saved_game_dir_to_config(path: str) -> None:
+    """Persist the DCS dedicated server saved games directory to the repo-base config.json."""
+    data = {}
+    if CONFIG_PATH.exists():
+        try:
+            with CONFIG_PATH.open() as f:
+                data = json.load(f)
+        except ValueError:
+            data = {}
+    data["saved_game_server_dir"] = path
     CONFIG_PATH.parent.mkdir(exist_ok=True, parents=True)
     with CONFIG_PATH.open("w") as f:
         json.dump(data, f, indent=2)

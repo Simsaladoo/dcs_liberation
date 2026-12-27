@@ -158,6 +158,7 @@ setup_dcs_server_firewall.bat -DcsExe "C:\Program Files\Eagle Dynamics\DCS World
   "dcs_install_dir": "",
   "dcs_server_install_dir": "",
   "saved_game_dir": "",
+  "saved_game_server_dir": "",
   "font_scale": 1.0
 }
 ```
@@ -166,12 +167,15 @@ setup_dcs_server_firewall.bat -DcsExe "C:\Program Files\Eagle Dynamics\DCS World
 |-----|-----------|---------|
 | `dcs_install_dir` | DCS **client** installation directory — used to launch `DCS.exe` from the "Launch DCS" button | `C:\Program Files\Eagle Dynamics\DCS World\` |
 | `dcs_server_install_dir` | DCS **dedicated server** installation directory — used to patch `MissionScripting.lua` | `C:\Program Files\Eagle Dynamics\DCS World Server\` |
-| `saved_game_dir` | DCS Saved Games folder — where missions and state.json live | `C:\Users\<user>\Saved Games\DCS.release_server\` |
+| `saved_game_dir` | DCS **client** Saved Games folder — where missions and state.json live | `C:\Users\<user>\Saved Games\DCS\` |
+| `saved_game_server_dir` | DCS **dedicated server** Saved Games folder — where missions and state.json live | `C:\Users\<user>\Saved Games\DCS.release_server\` |
 | `font_scale` | UI font scaling multiplier (Ctrl +/- in the GUI) | `1.0` |
 
-### Why two DCS paths?
+### Why separate client and server paths?
 
 On a dedicated server machine you typically only have `DCS World Server` installed (no `DCS.exe`). The client path (`dcs_install_dir`) is only needed for the "Launch DCS" button, which launches `bin\DCS.exe`. The server path (`dcs_server_install_dir`) is used solely to patch `MissionScripting.lua` so state.json can be written. Keeping them separate means the server machine doesn't break client-only features.
+
+The same split applies to Saved Games: the DCS client writes to `Saved Games\DCS\`, while the dedicated server writes to `Saved Games\DCS.release_server\`. Each machine sets its own saved game directory so client and server automations never conflict.
 
 ---
 
@@ -197,8 +201,8 @@ When Liberation starts (and the DCS install/server directory is set in Preferenc
 2. **Build and copy** the Liberation release to the server machine (via `build.bat` + your normal sync method).
 3. **Run Liberation on the server machine**, go to **Settings → Preferences**, and set:
    * **DCS server installation directory:** `C:\Program Files\Eagle Dynamics\DCS World Server\`
-   * **DCS saved game directory:** `C:\Users\<user>\Saved Games\DCS.release_server\`
-   * Leave **DCS installation directory (client)** empty unless you also have client DCS installed.
+   * **DCS server saved game directory:** `C:\Users\<user>\Saved Games\DCS.release_server\`
+   * Leave **DCS installation directory (client)** and **DCS saved game directory (client)** empty unless you also have client DCS installed.
 4. **Run Liberation as Administrator**, then close it (this patches `MissionScripting.lua`).
 5. **Open the firewall ports:**
    ```cmd
