@@ -166,7 +166,10 @@ def run_ui(create_game_params: CreateGameParams | None, ui_flags: UiFlags) -> No
     # Restore Mission Scripting file
     logging.info("QT App terminated with status code : " + str(qt_execution_code))
     logging.info("Attempt to restore original mission scripting file")
-    liberation_install.restore_original_mission_scripting()
+    try:
+        liberation_install.restore_original_mission_scripting()
+    except Exception:
+        logging.exception("Failed to restore original MissionScripting.lua (may need Administrator rights)")
     logging.info("QT process exited with code : " + str(qt_execution_code))
 
 
