@@ -79,9 +79,7 @@ class SaveManager:
         shutil.copy2(bundle_path, self._backup_path(bundle_path, 1))
         logging.info("Created save backup %s", self._backup_path(bundle_path, 1))
 
-    def get_available_backups(
-        self, bundle_path: Path | None = None
-    ) -> list[Path]:
+    def get_available_backups(self, bundle_path: Path | None = None) -> list[Path]:
         """Return existing numbered backups for *bundle_path*, newest (.1) first."""
         if bundle_path is None:
             bundle_path = self.default_save_bundle.bundle_path

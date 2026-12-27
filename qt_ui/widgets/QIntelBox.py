@@ -20,7 +20,9 @@ class QIntelBox(QGroupBox):
     def __init__(self, game: Game) -> None:
         super().__init__("Intel")
         self.setProperty("style", "IntelSummary")
-        self.setToolTip("Campaign intelligence - air superiority, front line, and economic strength")
+        self.setToolTip(
+            "Campaign intelligence - air superiority, front line, and economic strength"
+        )
         self.setAttribute(Qt.WA_Hover, True)
 
         self.game = game

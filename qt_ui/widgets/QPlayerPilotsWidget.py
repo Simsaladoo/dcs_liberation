@@ -2,7 +2,14 @@ from typing import Optional
 
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QCursor
-from PySide6.QtWidgets import QGridLayout, QGroupBox, QLabel, QPushButton, QVBoxLayout, QToolTip
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QGroupBox,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QToolTip,
+)
 
 from game import Game
 from game.squadrons import Pilot

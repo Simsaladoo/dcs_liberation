@@ -42,10 +42,19 @@ class QLiberationPreferences(QFrame):
         self.dcs_server_saved_game_dir = ""
         self.install_dir_ignore_warning = False
 
-        self.dcs_install_dir = load_dcs_install_dir_from_config() or liberation_install.get_dcs_install_directory()
-        self.dcs_server_install_dir = load_dcs_server_install_dir_from_config() or liberation_install.get_dcs_server_install_directory()
+        self.dcs_install_dir = (
+            load_dcs_install_dir_from_config()
+            or liberation_install.get_dcs_install_directory()
+        )
+        self.dcs_server_install_dir = (
+            load_dcs_server_install_dir_from_config()
+            or liberation_install.get_dcs_server_install_directory()
+        )
         self.saved_game_dir = liberation_install.get_saved_game_dir()
-        self.dcs_server_saved_game_dir = load_dcs_server_saved_game_dir_from_config() or liberation_install.get_dcs_server_saved_game_dir()
+        self.dcs_server_saved_game_dir = (
+            load_dcs_server_saved_game_dir_from_config()
+            or liberation_install.get_dcs_server_saved_game_dir()
+        )
 
         self.edit_dcs_install_dir = QLineEdit(self.dcs_install_dir)
         self.edit_dcs_server_install_dir = QLineEdit(self.dcs_server_install_dir)
@@ -56,31 +65,55 @@ class QLiberationPreferences(QFrame):
         self.edit_dcs_server_install_dir.setMinimumWidth(300)
         self.edit_saved_game_dir.setMinimumWidth(300)
         self.edit_server_saved_game_dir.setMinimumWidth(300)
-        self.edit_saved_game_dir.setToolTip("Path to your DCS Saved Games folder (client)")
-        self.edit_server_saved_game_dir.setToolTip("Path to your DCS Saved Games folder (dedicated server)")
-        self.edit_dcs_install_dir.setToolTip("Path to your DCS installation folder (client)")
-        self.edit_dcs_server_install_dir.setToolTip("Path to your DCS dedicated server installation folder (for MissionScripting.lua patching)")
+        self.edit_saved_game_dir.setToolTip(
+            "Path to your DCS Saved Games folder (client)"
+        )
+        self.edit_server_saved_game_dir.setToolTip(
+            "Path to your DCS Saved Games folder (dedicated server)"
+        )
+        self.edit_dcs_install_dir.setToolTip(
+            "Path to your DCS installation folder (client)"
+        )
+        self.edit_dcs_server_install_dir.setToolTip(
+            "Path to your DCS dedicated server installation folder (for MissionScripting.lua patching)"
+        )
 
         self.browse_saved_game = QPushButton("Browse...")
         self.browse_saved_game.clicked.connect(self.on_browse_saved_games)
-        self.browse_saved_game.setToolTip("Browse for the DCS Saved Games folder (client)")
+        self.browse_saved_game.setToolTip(
+            "Browse for the DCS Saved Games folder (client)"
+        )
         self.browse_server_saved_game = QPushButton("Browse...")
-        self.browse_server_saved_game.clicked.connect(self.on_browse_server_saved_game_dir)
-        self.browse_server_saved_game.setToolTip("Browse for the DCS Saved Games folder (dedicated server)")
+        self.browse_server_saved_game.clicked.connect(
+            self.on_browse_server_saved_game_dir
+        )
+        self.browse_server_saved_game.setToolTip(
+            "Browse for the DCS Saved Games folder (dedicated server)"
+        )
         self.browse_install_dir = QPushButton("Browse...")
         self.browse_install_dir.clicked.connect(self.on_browse_installation_dir)
         self.browse_install_dir.setToolTip("Browse for the DCS installation folder")
         self.browse_server_install_dir = QPushButton("Browse...")
-        self.browse_server_install_dir.clicked.connect(self.on_browse_server_installation_dir)
-        self.browse_server_install_dir.setToolTip("Browse for the DCS dedicated server installation folder")
+        self.browse_server_install_dir.clicked.connect(
+            self.on_browse_server_installation_dir
+        )
+        self.browse_server_install_dir.setToolTip(
+            "Browse for the DCS dedicated server installation folder"
+        )
         self.btn_patch_mission_scripting = QPushButton("Patch MissionScripting.lua")
-        self.btn_patch_mission_scripting.clicked.connect(self.on_patch_mission_scripting)
+        self.btn_patch_mission_scripting.clicked.connect(
+            self.on_patch_mission_scripting
+        )
         self.btn_patch_mission_scripting.setToolTip(
             "Copy the patched MissionScripting.lua over DCS's copy so state.json can be written. "
             "Requires Administrator rights when DCS is installed in C:\\Program Files\\."
         )
-        self.btn_restore_mission_scripting = QPushButton("Restore Original MissionScripting.lua")
-        self.btn_restore_mission_scripting.clicked.connect(self.on_restore_mission_scripting)
+        self.btn_restore_mission_scripting = QPushButton(
+            "Restore Original MissionScripting.lua"
+        )
+        self.btn_restore_mission_scripting.clicked.connect(
+            self.on_restore_mission_scripting
+        )
         self.btn_restore_mission_scripting.setToolTip(
             "Restore DCS's original MissionScripting.lua from the backup."
         )
@@ -118,12 +151,8 @@ class QLiberationPreferences(QFrame):
             0,
             alignment=Qt.AlignLeft,
         )
-        layout.addWidget(
-            self.edit_server_saved_game_dir, 6, 0, alignment=Qt.AlignRight
-        )
-        layout.addWidget(
-            self.browse_server_saved_game, 6, 1, alignment=Qt.AlignRight
-        )
+        layout.addWidget(self.edit_server_saved_game_dir, 6, 0, alignment=Qt.AlignRight)
+        layout.addWidget(self.browse_server_saved_game, 6, 1, alignment=Qt.AlignRight)
         layout.addWidget(
             QLabel("<strong>DCS server installation directory:</strong>"),
             7,
@@ -133,9 +162,7 @@ class QLiberationPreferences(QFrame):
         layout.addWidget(
             self.edit_dcs_server_install_dir, 8, 0, alignment=Qt.AlignRight
         )
-        layout.addWidget(
-            self.browse_server_install_dir, 8, 1, alignment=Qt.AlignRight
-        )
+        layout.addWidget(self.browse_server_install_dir, 8, 1, alignment=Qt.AlignRight)
         layout.addWidget(
             self.btn_patch_mission_scripting, 9, 0, 1, 2, alignment=Qt.AlignRight
         )
@@ -250,16 +277,17 @@ class QLiberationPreferences(QFrame):
             error_dialog = QMessageBox.critical(
                 self,
                 "Wrong DCS installation directory.",
-                self.dcs_install_dir
-                + " is not a valid directory.",
+                self.dcs_install_dir + " is not a valid directory.",
                 QMessageBox.StandardButton.Ok,
             )
             error_dialog.exec_()
             return False
 
-        if self.dcs_install_dir and not os.path.isdir(
-            os.path.join(self.dcs_install_dir, "Scripts")
-        ) and os.path.isfile(os.path.join(self.dcs_install_dir, "bin", "DCS.exe")):
+        if (
+            self.dcs_install_dir
+            and not os.path.isdir(os.path.join(self.dcs_install_dir, "Scripts"))
+            and os.path.isfile(os.path.join(self.dcs_install_dir, "bin", "DCS.exe"))
+        ):
             error_dialog = QMessageBox.critical(
                 self,
                 "Wrong DCS installation directory.",
@@ -277,15 +305,12 @@ class QLiberationPreferences(QFrame):
                 error_dialog = QMessageBox.critical(
                     self,
                     "Wrong DCS server installation directory.",
-                    self.dcs_server_install_dir
-                    + " is not a valid directory.",
+                    self.dcs_server_install_dir + " is not a valid directory.",
                     QMessageBox.StandardButton.Ok,
                 )
                 error_dialog.exec_()
                 return False
-            if not os.path.isdir(
-                os.path.join(self.dcs_server_install_dir, "Scripts")
-            ):
+            if not os.path.isdir(os.path.join(self.dcs_server_install_dir, "Scripts")):
                 error_dialog = QMessageBox.critical(
                     self,
                     "Wrong DCS server installation directory.",

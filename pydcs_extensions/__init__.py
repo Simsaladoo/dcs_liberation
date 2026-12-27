@@ -81,7 +81,8 @@ def _load_payloads(cls):
             if cached_unit_type == cls.id and payload_path.exists():
                 try:
                     payload_main = lua.loads(
-                        payload_path.read_text(), _globals=FlyingType._UnitPayloadGlobals
+                        payload_path.read_text(),
+                        _globals=FlyingType._UnitPayloadGlobals,
                     )
                 except SyntaxError:
                     logging.getLogger("pydcs").warning(

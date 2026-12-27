@@ -123,7 +123,9 @@ def _seed_config_json() -> None:
             json.dump(data, f, indent=2)
 
 
-def setup(saved_game_dir, install_dir, server_install_dir=None, server_saved_game_dir=None):
+def setup(
+    saved_game_dir, install_dir, server_install_dir=None, server_saved_game_dir=None
+):
     global __dcs_saved_game_directory
     global __dcs_installation_directory
     global __dcs_server_installation_directory
