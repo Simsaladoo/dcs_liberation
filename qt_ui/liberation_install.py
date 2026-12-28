@@ -392,3 +392,92 @@ def restore_original_mission_scripting():
         and os.path.isfile(mission_scripting_path)
     ):
         copyfile(backup_scripting_path, mission_scripting_path)
+
+
+# ---------------------------------------------------------------------------
+# state.json discovery / reading
+# Mirrors the Lua discoverDebriefingFilePath() in resources/plugins/base/
+# dcs_liberation.lua so the Python side can locate the file DCS writes.
+# ---------------------------------------------------------------------------
+
+STATE_JSON_FILENAME = "state.json"
+
+
+def discover_state_json_path() -> str | None:
+    """Return the path to state.json if it exists, mirroring the Lua priority:
+
+    1. LIBERATION_EXPORT_DIR        (dedicated server export directory)
+    2. DCS dedicated server install dir
+    3. DCS client install dir
+    4. TEMP environment variable
+    5. Saved Games / Missions folder
+    6. Current working directory
+    """
+    # 1. LIBERATION_EXPORT_DIR (dedicated server)
+    export_dir = os.getenv("LIBERATION_EXPORT_DIR")
+    if export_dir:
+        candidate = os.path.join(export_dir, STATE_JSON_FILENAME)
+        if os.path.isfile(candidate):
+            return candidate
+
+    # 2. Dedicated server install dir
+    server_install = get_dcs_server_install_directory()
+    if server_install:
+        candidate = os.path.join(server_install, STATE_JSON_FILENAME)
+        if os.path.isfile(candidate):
+            return candidate
+
+    # 3. Client install dir
+    client_install = get_dcs_install_directory()
+    if client_install:
+        candidate = os.path.join(client_install, STATE_JSON_FILENAME)
+        if os.path.isfile(candidate):
+            return candidate
+
+    # 4. TEMP
+    temp_dir = os.getenv("TEMP")
+    if temp_dir:
+        candidate = os.path.join(temp_dir, STATE_JSON_FILENAME)
+        if os.path.isfile(candidate):
+            return candidate
+
+    # 5. Saved Games / Missions folder
+    saved_game = get_saved_game_dir()
+    if saved_game:
+        candidate = os.path.join(saved_game, "Missions", STATE_JSON_FILENAME)
+        if os.path.isfile(candidate):
+            return candidate
+
+    # 6. Current working directory
+    candidate = os.path.join(os.getcwd(), STATE_JSON_FILENAME)
+    if os.path.isfile(candidate):
+        return candidate
+
+    return None
+
+
+def read_state_json(path: str | None = None) -> dict | None:
+    """Read and parse state.json.
+
+    Returns the decoded JSON dict, or None if the file cannot be found or parsed.
+    DCS may still be writing the file, so callers should tolerate JSONDecodeError.
+    """
+    import json
+
+    if path is None:
+        path = discover_state_json_path()
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as state_file:
+            return json.load(state_file)
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def state_json_mission_ended(path: str | None = None) -> bool | None:
+    """Return the mission_ended flag from state.json, or None if unknown."""
+    data = read_state_json(path)
+    if data is None:
+        return None
+    return bool(data.get("mission_ended", False))

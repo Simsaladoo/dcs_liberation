@@ -32,8 +32,14 @@ runs:
       run: |
         Copy-Item .\changelog.md .\dist
 
+    - name: Install Inno Setup
+      shell: powershell
+      run: choco install innosetup -y
+
     - name: Build Inno Setup installer
       shell: powershell
       working-directory: installer
       run: |
-        & ".\ISCC.exe" dcs_liberation.iss
+        $iscc = Get-ChildItem "C:\Program Files (x86)\Inno Setup*" -Filter ISCC.exe -Recurse | Select-Object -First 1
+        if (-not $iscc) { throw "ISCC.exe not found after installing Inno Setup" }
+        & $iscc.FullName dcs_liberation.iss

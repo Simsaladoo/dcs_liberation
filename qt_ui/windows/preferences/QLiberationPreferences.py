@@ -1,11 +1,14 @@
 import os
 
-from PySide6.QtGui import Qt
+import logging
+
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -15,15 +18,18 @@ from PySide6.QtWidgets import (
 
 from qt_ui import liberation_install, liberation_theme
 from qt_ui.liberation_install import (
+    discover_state_json_path,
     load_dcs_install_dir_from_config,
     load_dcs_server_install_dir_from_config,
     load_dcs_server_saved_game_dir_from_config,
+    read_state_json,
     restore_original_mission_scripting,
     replace_mission_scripting_file,
     save_dcs_install_dir_to_config,
     save_dcs_server_install_dir_to_config,
     save_dcs_server_saved_game_dir_to_config,
     save_saved_game_dir_to_config,
+    state_json_mission_ended,
 )
 from qt_ui.liberation_theme import (
     THEMES,
@@ -77,6 +83,32 @@ class QLiberationPreferences(QFrame):
         self.edit_dcs_server_install_dir.setToolTip(
             "Path to your DCS dedicated server installation folder (for MissionScripting.lua patching)"
         )
+
+        # ---- Mission status (state.json) ----
+        self.mission_status_path_label = QLabel("state.json: not found", self)
+        self.mission_status_path_label.setToolTip(
+            "Location of the state.json file DCS writes during a mission."
+        )
+        self.mission_status_ended_label = QLabel("Mission ended: unknown", self)
+        self.mission_status_ended_label.setToolTip(
+            "The mission_ended flag from state.json. "
+            "True means DCS has ended the mission and Liberation can commit the turn."
+        )
+        self.mission_status_modified_label = QLabel("Last modified: —", self)
+        self.btn_refresh_mission_status = QPushButton("Refresh")
+        self.btn_refresh_mission_status.clicked.connect(self.refresh_mission_status)
+        self.btn_refresh_mission_status.setToolTip(
+            "Re-read state.json and update the mission status below."
+        )
+        self.btn_open_state_folder = QPushButton("Open containing folder")
+        self.btn_open_state_folder.clicked.connect(self.on_open_state_folder)
+        self.btn_open_state_folder.setToolTip(
+            "Open the folder that contains state.json in File Explorer."
+        )
+
+        self.mission_status_timer = QTimer(self)
+        self.mission_status_timer.timeout.connect(self.refresh_mission_status)
+        self.mission_status_timer.start(5000)
 
         self.browse_saved_game = QPushButton("Browse...")
         self.browse_saved_game.clicked.connect(self.on_browse_saved_games)
@@ -170,6 +202,23 @@ class QLiberationPreferences(QFrame):
             self.btn_restore_mission_scripting, 10, 0, 1, 2, alignment=Qt.AlignRight
         )
 
+        # ---- Mission status section ----
+        layout.addWidget(
+            QLabel("<strong>Mission status (state.json)</strong>"), 11, 0, 1, 2
+        )
+        layout.addWidget(QLabel("<strong>state.json path:</strong>"), 12, 0)
+        layout.addWidget(self.mission_status_path_label, 12, 1)
+        layout.addWidget(QLabel("<strong>Mission ended:</strong>"), 13, 0)
+        layout.addWidget(self.mission_status_ended_label, 13, 1)
+        layout.addWidget(QLabel("<strong>Last modified:</strong>"), 14, 0)
+        layout.addWidget(self.mission_status_modified_label, 14, 1)
+
+        mission_btn_row = QHBoxLayout()
+        mission_btn_row.addWidget(self.btn_refresh_mission_status)
+        mission_btn_row.addWidget(self.btn_open_state_folder)
+        mission_btn_row.addStretch()
+        layout.addLayout(mission_btn_row, 15, 0, 1, 2)
+
         main_layout.addLayout(layout)
         main_layout.addStretch()
 
@@ -244,6 +293,61 @@ class QLiberationPreferences(QFrame):
                 str(exc),
                 QMessageBox.StandardButton.Ok,
             )
+
+    def refresh_mission_status(self) -> None:
+        """Re-read state.json and refresh the mission status labels."""
+        path = discover_state_json_path()
+        if path:
+            self.mission_status_path_label.setText(path)
+            self.mission_status_path_label.setToolTip(path)
+            self.btn_open_state_folder.setEnabled(True)
+            try:
+                mtime = os.path.getmtime(path)
+                from datetime import datetime
+
+                modified = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M:%S")
+                self.mission_status_modified_label.setText(f"Last modified: {modified}")
+            except OSError:
+                self.mission_status_modified_label.setText("Last modified: —")
+
+            ended = state_json_mission_ended(path)
+            if ended is True:
+                self.mission_status_ended_label.setText("Mission ended: True")
+                self.mission_status_ended_label.setStyleSheet(
+                    "color: green; font-weight: bold;"
+                )
+            elif ended is False:
+                self.mission_status_ended_label.setText("Mission ended: False")
+                self.mission_status_ended_label.setStyleSheet(
+                    "color: orange; font-weight: bold;"
+                )
+            else:
+                self.mission_status_ended_label.setText("Mission ended: unknown")
+                self.mission_status_ended_label.setStyleSheet(
+                    "color: gray; font-weight: bold;"
+                )
+        else:
+            self.mission_status_path_label.setText("state.json: not found")
+            self.mission_status_path_label.setToolTip("")
+            self.mission_status_ended_label.setText("Mission ended: unknown")
+            self.mission_status_ended_label.setStyleSheet(
+                "color: gray; font-weight: bold;"
+            )
+            self.mission_status_modified_label.setText("Last modified: —")
+            self.btn_open_state_folder.setEnabled(False)
+
+    def on_open_state_folder(self) -> None:
+        """Open the folder containing state.json in File Explorer."""
+        import subprocess
+
+        path = discover_state_json_path()
+        if not path:
+            return
+        folder = os.path.dirname(path)
+        try:
+            subprocess.Popen(f'explorer "{folder}"', shell=True)
+        except OSError:
+            logging.exception("Failed to open state.json folder")
 
     def apply(self):
         print("Applying changes")
