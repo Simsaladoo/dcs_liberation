@@ -1,8 +1,14 @@
 name: Build Liberation package
-description: Assembles the full Liberation application.
+description: Assembles the full Liberation application (exe + installer).
 runs:
   using: composite
   steps:
+    - name: Clean previous build artifacts
+      shell: powershell
+      run: |
+        if (Test-Path "build") { Remove-Item -Recurse -Force build }
+        if (Test-Path "dist") { Remove-Item -Recurse -Force dist }
+
     - name: Build client
       shell: powershell
       run: |
@@ -14,9 +20,19 @@ runs:
       run: |
         ./venv/scripts/activate
         $env:PYTHONPATH=".;./pydcs"
-        pyinstaller pyinstaller.spec
+        pyinstaller pyinstaller.spec --clean
+
+    - name: Copy config.json next to the built exe
+      shell: powershell
+      run: |
+        Copy-Item .\config.json .\dist\dcs_liberation\config.json
 
     - name: Install changelog
       shell: powershell
       run: |
         Copy-Item .\changelog.md .\dist
+
+    - name: Build Inno Setup installer
+      shell: powershell
+      run: |
+        & ".\installer\ISCC.exe" .\installer\dcs_liberation.iss
