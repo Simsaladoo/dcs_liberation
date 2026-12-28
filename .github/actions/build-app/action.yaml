@@ -35,4 +35,5 @@ runs:
     - name: Build Inno Setup installer
       shell: powershell
       run: |
-        & ".\installer\ISCC.exe" .\installer\dcs_liberation.iss
+        cd installer
+        & ".\ISCC.exe" dcs_liberation.iss

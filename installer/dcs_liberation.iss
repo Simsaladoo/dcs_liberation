@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "DCS Liberation"
-#define MyAppVersion "{{version}}"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "Khopa"
 #define MyAppURL "https://github.com/dcs-liberation/dcs_liberation/wiki"
 #define MyAppExeName "liberation_main.exe"
@@ -10,7 +10,7 @@
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
-AppId={{6753B352-D281-42CB-9AFA-5E93EB90AA5A}
+AppId={6753B352-D281-42CB-9AFA-5E93EB90AA5A}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 ;AppVerName={#MyAppName} {#MyAppVersion}
