@@ -7,12 +7,15 @@ logger:info("Check that json.lua is loaded : json = "..tostring(json))
 crash_events = {} -- killed aircraft will be added via S_EVENT_CRASH event
 dead_events = {} -- killed units will be added via S_EVENT_DEAD event
 unit_lost_events = {} -- killed units will be added via S_EVENT_UNIT_LOST
-kill_events = {} -- killed units will be added via S_EVENT_KILL 
+kill_events = {} -- killed units will be added via S_EVENT_KILL
 base_capture_events = {}
 destroyed_objects_positions = {} -- will be added via S_EVENT_DEAD event
 killed_ground_units = {} -- keep track of static ground object deaths
 unit_hit_point_updates = {} -- stores updates to unit hit points, triggered by S_EVENT_HIT
 mission_ended = false
+ordnance_counts = {} -- weapon type name -> count, incremented on S_EVENT_SHOT
+pilot_takeoff_time = {} -- unit name -> timer.getTime() at takeoff
+pilot_flight_time = {} -- player name -> seconds airborne this mission
 
 local function ends_with(str, ending)
    return ending == "" or str:sub(-#ending) == ending
@@ -28,9 +31,15 @@ end
 
 function write_state()
     local _debriefing_file_location = debriefing_file_location
-    if not debriefing_file_location then 
+    if not debriefing_file_location then
         _debriefing_file_location = "[nil]"
     end
+
+    local ordnance_parts = {}
+    for weapon_name, count in pairs(ordnance_counts) do
+        table.insert(ordnance_parts, string.format("%dx %s", count, weapon_name))
+    end
+    local ordnance_used = table.concat(ordnance_parts, ", ")
 
     local fp = io.open(_debriefing_file_location, 'w')
     local game_state = {
@@ -43,6 +52,8 @@ function write_state()
         ["destroyed_objects_positions"] = destroyed_objects_positions,
 		["killed_ground_units"] = killed_ground_units,
 		["unit_hit_point_updates"] = unit_hit_point_updates,
+        ["ordnance_used"] = ordnance_used,
+        ["pilot_flight_time"] = pilot_flight_time,
     }
     if not json then
         local message = string.format("Unable to save DCS Liberation state to %s, JSON library is not loaded !", _debriefing_file_location)
@@ -162,6 +173,16 @@ activeWeapons = {}
 local function onEvent(event)
     if event.id == world.event.S_EVENT_CRASH and event.initiator then
         crash_events[#crash_events + 1] = event.initiator.getName(event.initiator)
+        local unit_name = event.initiator.getName(event.initiator)
+        local takeoff = pilot_takeoff_time[unit_name]
+        if takeoff then
+            local player_name = event.initiator.getPlayerName(event.initiator)
+            if player_name and player_name ~= "" then
+                local seconds = timer.getTime() - takeoff
+                pilot_flight_time[player_name] = (pilot_flight_time[player_name] or 0) + seconds
+            end
+            pilot_takeoff_time[unit_name] = nil
+        end
         write_state()
     end
    
@@ -196,6 +217,30 @@ local function onEvent(event)
 			timer.scheduleFunction(update_hit_points, event, timer.getTime() + 1)
 		end
 	end
+
+    if event.id == world.event.S_EVENT_SHOT and event.weapon then
+        local weapon_type = event.weapon:getTypeName()
+        ordnance_counts[weapon_type] = (ordnance_counts[weapon_type] or 0) + 1
+        write_state()
+    end
+
+    if event.id == world.event.S_EVENT_TAKEOFF and event.initiator then
+        local unit_name = event.initiator.getName(event.initiator)
+        pilot_takeoff_time[unit_name] = timer.getTime()
+    end
+
+    if event.id == world.event.S_EVENT_LAND and event.initiator then
+        local unit_name = event.initiator.getName(event.initiator)
+        local takeoff = pilot_takeoff_time[unit_name]
+        if takeoff then
+            local player_name = event.initiator.getPlayerName(event.initiator)
+            if player_name and player_name ~= "" then
+                local seconds = timer.getTime() - takeoff
+                pilot_flight_time[player_name] = (pilot_flight_time[player_name] or 0) + seconds
+            end
+            pilot_takeoff_time[unit_name] = nil
+        end
+    end
 
     if event.id == world.event.S_EVENT_MISSION_END then
         mission_ended = true

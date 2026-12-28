@@ -209,6 +209,12 @@ class StateData:
     #: Mangled names of bases that were captured during the mission.
     base_capture_events: List[str]
 
+    #: Weapon breakdown string from S_EVENT_SHOT events, e.g. "2x AIM-9M, 1x GBU-12".
+    ordnance_used: str
+
+    #: Per-player seconds airborne this mission, keyed by player name.
+    pilot_flight_time: Dict[str, float]
+
     # List of descriptions of damage done to units. Each list element is a dict like the following
     # {"name": "<damaged unit name>", "hit_points": <hit points as float>}
     unit_hit_point_updates: List[dict[str, Any]]
@@ -252,6 +258,8 @@ class StateData:
             killed_ground_units=killed_ground_units,
             destroyed_statics=data["destroyed_objects_positions"],
             base_capture_events=data["base_capture_events"],
+            ordnance_used=data.get("ordnance_used", ""),
+            pilot_flight_time=data.get("pilot_flight_time", {}),
             unit_hit_point_updates=data["unit_hit_point_updates"],
         )
 

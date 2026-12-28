@@ -1,103 +1,71 @@
-@ECHO OFF
-setlocal enabledelayedexpansion
-
-REM =========================================================================
-REM build.bat - Build DCS Liberation release
-REM
-REM Steps:
-REM   1. Build the React frontend client
-REM   2. Package the Python app with PyInstaller
-REM   3. Build the Inno Setup installer
-REM =========================================================================
-
-pushd %~dp0
+@echo off
 set REPO_ROOT=%~dp0
+pushd %REPO_ROOT%
 
-REM -----------------------------------------------------------------------
-REM Prerequisite checks
-REM -----------------------------------------------------------------------
-if not exist "%REPO_ROOT%venv\Scripts\python.exe" (
-    echo ERROR: venv Python not found at %REPO_ROOT%venv\Scripts\python.exe
-    echo        Run: python -m venv venv && venv\Scripts\pip install -r requirements.txt
-    popd
-    exit /b 1
-)
+REM Locate Inno Setup compiler (ISCC.exe).
+set ISCC_PATH=
+dir "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" >nul 2>&1
+if not errorlevel 1 set ISCC_PATH=C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+dir "C:\Program Files\Inno Setup 6\ISCC.exe" >nul 2>&1
+if not errorlevel 1 set ISCC_PATH=C:\Program Files\Inno Setup 6\ISCC.exe
+dir "C:\Program Files (x86)\Inno Setup 5\ISCC.exe" >nul 2>&1
+if not errorlevel 1 set ISCC_PATH=C:\Program Files (x86)\Inno Setup 5\ISCC.exe
+dir "C:\Program Files\Inno Setup 5\ISCC.exe" >nul 2>&1
+if not errorlevel 1 set ISCC_PATH=C:\Program Files\Inno Setup 5\ISCC.exe
 
-where npm >nul 2>nul
-if errorlevel 1 (
-    echo ERROR: npm not found on PATH. Install Node.js from https://nodejs.org/
-    popd
-    exit /b 1
-)
+if "%ISCC_PATH%"=="" goto no_iscc
+echo Using Inno Setup at: %ISCC_PATH%
+goto build
 
-if not exist "%REPO_ROOT%installer\ISCC.exe" (
-    echo ERROR: Inno Setup compiler not found at %REPO_ROOT%installer\ISCC.exe
-    popd
-    exit /b 1
-)
+:no_iscc
+echo ERROR: Inno Setup compiler (ISCC.exe) not found.
+echo        Install it: choco install innosetup -y
+popd
+exit /b 1
 
-REM -----------------------------------------------------------------------
-REM Step 0: Clean previous build artifacts
-REM -----------------------------------------------------------------------
-echo [0/4] Cleaning previous build artifacts...
-REM Kill any running Liberation instance so its files aren't locked during cleanup.
+:build
 taskkill /f /im liberation_main.exe >nul 2>&1
 timeout /t 2 >nul
 if exist "%REPO_ROOT%build" rmdir /s /q "%REPO_ROOT%build"
 if exist "%REPO_ROOT%dist" rmdir /s /q "%REPO_ROOT%dist"
 
-REM -----------------------------------------------------------------------
-REM Step 1: Build the React frontend client
-REM -----------------------------------------------------------------------
-echo [1/4] Building React frontend client...
 cd /d "%REPO_ROOT%client"
 call npm run build
-if errorlevel 1 (
-    echo ERROR: React client build failed.
-    popd
-    exit /b 1
-)
+if errorlevel 1 goto react_fail
 
-REM -----------------------------------------------------------------------
-REM Step 2: Package with PyInstaller
-REM -----------------------------------------------------------------------
-echo [2/4] Packaging with PyInstaller...
 cd /d "%REPO_ROOT%"
-call "%REPO_ROOT%venv\Scripts\python.exe" -m PyInstaller pyinstaller.spec --clean
-if errorlevel 1 (
-    echo ERROR: PyInstaller build failed.
-    popd
-    exit /b 1
-)
+"%REPO_ROOT%venv\Scripts\python.exe" -m PyInstaller pyinstaller.spec --clean
+if errorlevel 1 goto pyinstaller_fail
 
-REM Ensure config.json is present next to the built exe (read at runtime
-REM by liberation_install.py to locate DCS install / saved games dirs).
 if exist "%REPO_ROOT%config.json" (
     if not exist "%REPO_ROOT%dist\dcs_liberation" mkdir "%REPO_ROOT%dist\dcs_liberation"
     copy /y "%REPO_ROOT%config.json" "%REPO_ROOT%dist\dcs_liberation\config.json" >nul
 )
 
-REM -----------------------------------------------------------------------
-REM Step 3: Build the Inno Setup installer
-REM -----------------------------------------------------------------------
-echo [3/4] Building Inno Setup installer...
 cd /d "%REPO_ROOT%installer"
-call "%REPO_ROOT%installer\ISCC.exe" dcs_liberation.iss
-if errorlevel 1 (
-    echo ERROR: Inno Setup build failed.
-    popd
-    exit /b 1
-)
+"%ISCC_PATH%" dcs_liberation.iss
+if errorlevel 1 goto iscc_fail
 
-REM -----------------------------------------------------------------------
-REM Done
-REM -----------------------------------------------------------------------
 echo.
 echo ========================================================================
 echo BUILD COMPLETE
 echo   Exe:       %REPO_ROOT%build\dcs_liberation\liberation_main.exe
 echo   Installer: %REPO_ROOT%dist\dcs_liberation.exe
 echo ========================================================================
-
 popd
 exit /b 0
+
+:react_fail
+echo ERROR: React client build failed.
+popd
+exit /b 1
+
+:pyinstaller_fail
+echo ERROR: PyInstaller build failed.
+popd
+exit /b 1
+
+:iscc_fail
+echo ERROR: Inno Setup build failed.
+popd
+exit /b 1

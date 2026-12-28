@@ -36,6 +36,7 @@ class MissionResultsProcessor:
         self.commit_front_line_battle_impact(debriefing, events)
         self.commit_unit_damage(debriefing)
         self.record_carcasses(debriefing)
+        self.game.game_stats.record_debriefing(debriefing, self.game.turn)
 
     def commit_air_losses(self, debriefing: Debriefing) -> None:
         for loss in debriefing.air_losses.losses:

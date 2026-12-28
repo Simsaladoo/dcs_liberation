@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 
 from game import Game
 from qt_ui.logging_handler import HookableInMemoryHandler
+from qt_ui.windows.infos.QCampaignStatsTab import QCampaignStatsTab
 from qt_ui.windows.infos.QInfoList import QInfoList
 
 
@@ -22,6 +23,9 @@ class QInfoPanel(QGroupBox):
         self.game = game
 
         self.informations_list = QInfoList(game)
+
+        # Campaign statistics tab
+        self.stats_tab = QCampaignStatsTab(game)
 
         # Application log pane
         self.log_textbox = QPlainTextEdit(self)
@@ -47,6 +51,7 @@ class QInfoPanel(QGroupBox):
 
         self.tabs = QTabWidget()
         self.tabs.addTab(self.informations_list, "Game Messages")
+        self.tabs.addTab(self.stats_tab, "Campaign Stats")
         self.tabs.addTab(log_frame, "Application Logs")
 
         layout = QVBoxLayout()
@@ -60,9 +65,11 @@ class QInfoPanel(QGroupBox):
     def setGame(self, game):
         self.game = game
         self.informations_list.setGame(game)
+        self.stats_tab.setGame(game)
 
     def update(self):
         self.informations_list.update_list()
+        self.stats_tab.refresh()
 
     def _connect_logging_handler(self):
         try:
