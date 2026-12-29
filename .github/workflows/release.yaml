@@ -2,13 +2,14 @@ name: Release Pipeline
 
 on:
   push:
-    tags: ["*"]
+    branches: [develop]
 
 jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  build:
+  release:
+    needs: [test]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,33 +26,42 @@ jobs:
         run: |
           New-Item -ItemType file resources\final
 
-      - name: Build app
-        uses: ./.github/actions/build-app
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dcs_liberation
-          path: dist/
-
-  release:
-    needs: [build]
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dcs_liberation
-
-      - name: "Get Version"
+      - name: Determine next version
         id: version
         shell: powershell
         run: |
-          $tag = "${{ github.ref }}".Replace("refs/tags/", "")
-          $prerelease = $false
-          if ($tag -match '[^\.\d]') { $prerelease = $true }
-          Write-Host "Version: $tag"
-          Write-Host "Prerelease: $prerelease"
-          echo "version=$tag" >> $env:GITHUB_OUTPUT
-          echo "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
+          $ErrorActionPreference = 'Stop'
+          git fetch --tags 2>$null | Out-Null
+          $latestTag = git describe --tags --abbrev=0 --match "v*" 2>$null
+          if (-not $latestTag) {
+            $latestTag = "v0.0.0"
+          }
+          $version = $latestTag.TrimStart('v')
+          $parts = $version -split '\.'
+          while ($parts.Length -lt 3) { $parts += @("0") }
+          $major = [int]$parts[0]
+          $minor = [int]$parts[1]
+          $patch = [int]$parts[2] + 1
+          $newTag = "v$major.$minor.$patch"
+          echo "tag=$newTag" >> $env:GITHUB_OUTPUT
+          echo "version=$newTag" >> $env:GITHUB_OUTPUT
+          Write-Host "Next version: $newTag"
+
+      - name: Create and push version tag
+        shell: powershell
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "github-actions@github.com"
+          git tag ${{ steps.version.outputs.tag }}
+          git push origin ${{ steps.version.outputs.tag }}
+
+      - name: Set build number
+        run: |
+          [IO.File]::WriteAllLines($pwd.path + "\resources\buildnumber", $env:GITHUB_RUN_NUMBER)
+          [IO.File]::WriteAllLines($pwd.path + "\resources\gitsha", $env:GITHUB_SHA)
+
+      - name: Build app
+        uses: ./.github/actions/build-app
 
       - name: Create GitHub release
         id: create_release
@@ -59,24 +69,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ steps.version.outputs.version }}"
-          $prerelease = "${{ steps.version.outputs.prerelease }}"
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.version.outputs.tag }}"
           $changelog = Get-Content .\changelog.md -Raw
           $releaseNotesLine = ($changelog | Select-String -Pattern "^#\s" | Select-Object -Skip 1 -First 1).LineNumber - 2
-          ($changelog | Select-Object -First $releaseNotesLine) -join "`n" | Out-File .\releasenotes.md
-
-          if ($prerelease -eq "True") {
-            gh release create "$tag" --notes-file releasenotes.md --prerelease --title "$tag"
+          if ($releaseNotesLine -gt 0) {
+            ($changelog | Select-Object -First $releaseNotesLine) -join "`n" | Out-File .\releasenotes.md
           } else {
-            gh release create "$tag" --notes-file releasenotes.md --title "$tag"
+            "Auto-generated release for $tag" | Out-File .\releasenotes.md
           }
+          gh release create "$tag" --notes-file releasenotes.md --title "$tag"
 
       - name: Upload installer asset
         shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ steps.version.outputs.version }}"
-          Get-ChildItem -Path .\dcs_liberation -File | ForEach-Object {
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.version.outputs.tag }}"
+          Get-ChildItem -Path .\dist\*.exe -File | ForEach-Object {
             gh release upload "$tag" $_.FullName
           }
