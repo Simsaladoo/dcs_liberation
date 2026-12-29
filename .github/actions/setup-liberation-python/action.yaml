@@ -17,4 +17,4 @@ runs:
       shell: powershell
       run: |
         ./venv/scripts/activate
-        python -m pip install -r requirements.txt
+        python -m pip install --no-require-hashes -r requirements.txt
