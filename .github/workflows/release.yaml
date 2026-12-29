@@ -33,7 +33,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           git fetch --tags 2>$null | Out-Null
           $latestTag = git describe --tags --abbrev=0 --match "v*" 2>$null
-          if (-not $latestTag) {
+          if ($LASTEXITCODE -ne 0 -or -not $latestTag) {
             $latestTag = "v0.0.0"
           }
           $version = $latestTag.TrimStart('v')
