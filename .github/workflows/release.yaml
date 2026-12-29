@@ -3,6 +3,7 @@ name: Release Pipeline
 on:
   push:
     branches: [develop]
+  workflow_dispatch:
 
 jobs:
   test:
